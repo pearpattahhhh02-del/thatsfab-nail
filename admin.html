@@ -160,12 +160,17 @@
     }
 
     function getBasicHeader() {
-      return sessionStorage.getItem(STORAGE_SESSION_BASIC) || '';
+      return localStorage.getItem(STORAGE_SESSION_BASIC) || sessionStorage.getItem(STORAGE_SESSION_BASIC) || '';
     }
 
     function setBasicHeader(header) {
-      if (header) sessionStorage.setItem(STORAGE_SESSION_BASIC, header);
-      else sessionStorage.removeItem(STORAGE_SESSION_BASIC);
+      if (header) {
+        localStorage.setItem(STORAGE_SESSION_BASIC, header);
+        sessionStorage.removeItem(STORAGE_SESSION_BASIC);
+      } else {
+        localStorage.removeItem(STORAGE_SESSION_BASIC);
+        sessionStorage.removeItem(STORAGE_SESSION_BASIC);
+      }
     }
 
     function normalizeBooking(row) {
@@ -218,7 +223,7 @@
     }
 
     async function fetchBookingsApi() {
-      const data = await apiRequest('GET');
+      const data = await apiRequest('GET', null, '?admin=1');
       const rawList = Array.isArray(data) ? data : (Array.isArray(data?.bookings) ? data.bookings : []);
       bookingsCache = rawList.map(normalizeBooking).filter(b => b && !b.isMock);
       return bookingsCache;
