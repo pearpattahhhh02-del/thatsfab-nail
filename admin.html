@@ -207,7 +207,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401 || res.status === 403) {
-        const err = new Error(data?.error || 'ชื่อผู้ใช้หรือรหัสผ่านแอดมินไม่ถูกต้อง');
+        const err = new Error(data?.error || 'Unauthorized');
         err.status = res.status;
         throw err;
       }
@@ -343,11 +343,10 @@
       const btn = document.getElementById('saveEditorBtn');
       btn.disabled = true;
       try {
-        if (origId) {
-          await apiRequest('PATCH', { ...item, origId });
-        } else {
-          await apiRequest('POST', item);
+        if (origId && origId !== id) {
+          await apiRequest('DELETE', { id: origId }, `?id=${encodeURIComponent(origId)}`);
         }
+        await apiRequest('PATCH', { mode: 'admin_upsert', booking: item });
         await fetchBookingsApi();
         closeEditor();
         renderBookings();
@@ -387,9 +386,7 @@
           const parsed = JSON.parse(String(e.target.result || '[]'));
           if (!Array.isArray(parsed)) return showToast('ไฟล์ JSON ไม่ถูกต้อง');
           const rows = parsed.map(normalizeBooking).filter(b => b && !b.isMock);
-          for (const row of rows) {
-            await apiRequest('POST', row);
-          }
+          await apiRequest('POST', { mode: 'admin_import', bookings: rows });
           await fetchBookingsApi();
           renderBookings();
           showToast(`นำเข้าและซิงก์คิว ${rows.length} รายการแล้ว`);
