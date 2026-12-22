@@ -140,4 +140,228 @@
         </div>
         <div class="flex gap-2">
           <button type="button" onclick="saveEditor()" class="btn-primary px-5 py-2.5 rounded-xl text-xs">บันทึกการเปลี่ยนแปลง</button>
-          <button type="button" onclick="closeEditor()" class="px-4 py-2.5 rounded-xl bg-white/80
+          <button type="button" onclick="closeEditor()" class="px-4 py-2.5 rounded-xl bg-white/80 border border-purple-400 text-xs font-bold">ยกเลิก</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="searchInput" type="text" oninput="renderBookings()" placeholder="ค้นหา รหัสคิว / ชื่อ / เบอร์ / โน้ตแอดมิน..." class="pastel-input flex-1 px-3.5 py-2 rounded-2xl text-xs font-medium" />
+      </div>
+
+      <div id="bookingList" class="space-y-2.5"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_BOOKINGS = 'thatsfab_bookings_v1';
+    const STORAGE_AUTH = 'thatsfab_admin_auth_v1';
+    const STORAGE_SESSION = 'thatsfab_admin_session_v1';
+    const DEFAULT_AUTH = { user: 'ppattahhhh', pass: 'jppj4everluv' };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getAuth() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_AUTH) || 'null') || { ...DEFAULT_AUTH }; }
+      catch { return { ...DEFAULT_AUTH }; }
+    }
+    function setAuth(obj) { localStorage.setItem(STORAGE_AUTH, JSON.stringify(obj)); }
+
+    function loadBookings() {
+      try { const arr = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || '[]'); return Array.isArray(arr) ? arr.filter(b => !b.isMock) : []; }
+      catch { return []; }
+    }
+    function saveBookings(arr) { localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(arr)); }
+
+    function formatHour(h) {
+      const m = Math.round(Number(h || 0) * 60);
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    }
+
+    function doLogin() {
+      const auth = getAuth();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginError');
+      if (u === auth.user && p === auth.pass) {
+        sessionStorage.setItem(STORAGE_SESSION, '1');
+        err.classList.add('hidden'); syncAuthUI(); showToast('เข้าสู่ระบบแอดมินแล้ว');
+      } else {
+        err.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'; err.classList.remove('hidden');
+      }
+    }
+    function doLogout() { sessionStorage.removeItem(STORAGE_SESSION); syncAuthUI(); }
+
+    function syncAuthUI() {
+      const ok = sessionStorage.getItem(STORAGE_SESSION) === '1';
+      document.getElementById('loginSection').classList.toggle('hidden', ok);
+      document.getElementById('dashSection').classList.toggle('hidden', !ok);
+      if (ok) {
+        const auth = getAuth();
+        document.getElementById('pwUser').value = auth.user;
+        renderBookings();
+      }
+    }
+
+    function togglePasswordBox() { document.getElementById('passwordBox').classList.toggle('hidden'); }
+    function savePassword() {
+      const auth = getAuth();
+      const newUser = document.getElementById('pwUser').value.trim() || auth.user;
+      const cur = document.getElementById('pwCurrent').value;
+      const next = document.getElementById('pwNext').value;
+      if (cur !== auth.pass) return showToast('รหัสปัจจุบันไม่ถูกต้อง');
+      if (!next || next.length < 4) return showToast('รหัสใหม่ต้องอย่างน้อย 4 ตัวอักษร');
+      setAuth({ user: newUser, pass: next });
+      document.getElementById('pwCurrent').value = ''; document.getElementById('pwNext').value = '';
+      document.getElementById('passwordBox').classList.add('hidden');
+      showToast('เปลี่ยนรหัสผ่านแอดมินเรียบร้อย');
+    }
+    function resetPasswordDefault() {
+      setAuth({ ...DEFAULT_AUTH });
+      document.getElementById('pwUser').value = DEFAULT_AUTH.user;
+      showToast('รีเซ็ตรหัสกลับค่าเริ่มต้นเรียบร้อย');
+    }
+
+    function openEditor(id) {
+      const card = document.getElementById('editorCard');
+      card.classList.remove('hidden');
+      const today = new Date().toISOString().slice(0, 10);
+      const bookings = loadBookings();
+      const b = id ? bookings.find(x => x.id === id) : null;
+
+      document.getElementById('editorTitle').textContent = b ? `แก้ไขคิว #${b.id}` : 'เพิ่มคิวใหม่ (โหมดอิสระ)';
+      document.getElementById('edOrigId').value = b ? b.id : '';
+      document.getElementById('edId').value = b ? b.id : 'TF' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('edName').value = b ? b.name : '';
+      document.getElementById('edPhone').value = b ? b.phone : '';
+      document.getElementById('edDate').value = b ? b.dateKey : today;
+      document.getElementById('edStart').value = b ? b.startHour : 13;
+      document.getElementById('edEnd').value = b ? b.endHour : 14.5;
+      document.getElementById('edGuests').value = b ? b.guestCount : 1;
+      document.getElementById('edService').value = b ? b.service : 'ทำเล็บมือ (รวมต่อ/อะไหล่)';
+      document.getElementById('edDeposit').value = b ? b.depositPaid : 100;
+      document.getElementById('edRemain').value = b ? b.remain : 150;
+      document.getElementById('edStatus').value = b?.status || 'ยืนยันแล้ว';
+      document.getElementById('edRef').value = b?.transRef || '';
+      document.getElementById('edBlocked').checked = Boolean(b?.isBlockedByAdmin);
+      document.getElementById('edBreakdown').value = (b?.breakdown || []).join('\n');
+      document.getElementById('edNote').value = b?.adminNote || '';
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function closeEditor() { document.getElementById('editorCard').classList.add('hidden'); }
+
+    function saveEditor() {
+      const origId = document.getElementById('edOrigId').value;
+      const id = document.getElementById('edId').value.trim() || ('TF' + Date.now().toString().slice(-4));
+      const dateKey = document.getElementById('edDate').value || new Date().toISOString().slice(0, 10);
+      const startHour = Number(document.getElementById('edStart').value) || 11;
+      const endHour = Number(document.getElementById('edEnd').value) || (startHour + 1.5);
+      const lines = document.getElementById('edBreakdown').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const service = document.getElementById('edService').value.trim() || 'บริการทำเล็บ';
+
+      const item = {
+        id,
+        name: document.getElementById('edName').value.trim() || (document.getElementById('edBlocked').checked ? 'ปิดคิว (แอดมิน)' : 'ลูกค้า'),
+        phone: document.getElementById('edPhone').value.trim(),
+        guestCount: Number(document.getElementById('edGuests').value) || 0,
+        depositPaid: Number(document.getElementById('edDeposit').value) || 0,
+        remain: Number(document.getElementById('edRemain').value) || 0,
+        status: document.getElementById('edStatus').value,
+        transRef: document.getElementById('edRef').value.trim(),
+        isBlockedByAdmin: document.getElementById('edBlocked').checked,
+        service,
+        breakdown: lines.length ? lines : [service],
+        durationMinutes: Math.max(0, Math.round((endHour - startHour) * 60)),
+        dateKey,
+        dateLabel: dateKey,
+        adminNote: document.getElementById('edNote').value.trim(),
+        startHour,
+        endHour,
+        isMock: false
+      };
+
+      const bookings = loadBookings();
+      const idx = origId ? bookings.findIndex(b => b.id === origId) : bookings.findIndex(b => b.id === id);
+      if (idx >= 0) bookings[idx] = item;
+      else bookings.unshift(item);
+      saveBookings(bookings);
+      closeEditor();
+      renderBookings();
+      showToast('บันทึกคิวเรียบร้อย');
+    }
+
+    function deleteBooking(id) {
+      if (!confirm(`ลบคิว #${id} ?`)) return;
+      saveBookings(loadBookings().filter(b => b.id !== id));
+      renderBookings();
+      showToast('ลบคิวแล้ว');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(loadBookings(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `thatsfab-bookings-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importJson(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || '[]'));
+          if (!Array.isArray(parsed)) return showToast('ไฟล์ JSON ไม่ถูกต้อง');
+          saveBookings(parsed.filter(b => !b.isMock));
+          renderBookings(); showToast('นำเข้าข้อมูลคิวแล้ว');
+        } catch { showToast('อ่านไฟล์ JSON ไม่ได้'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderBookings() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const all = loadBookings();
+      const list = q ? all.filter(b => JSON.stringify(b).toLowerCase().includes(q)) : all;
+
+      document.getElementById('statCount').textContent = all.length;
+      document.getElementById('statDeposit').textContent = `${all.reduce((s, b) => s + (Number(b.depositPaid) || 0), 0)}฿`;
+      document.getElementById('statRemain').textContent = `${all.reduce((s, b) => s + (Number(b.remain) || 0), 0)}฿`;
+
+      const container = document.getElementById('bookingList');
+      if (!list.length) {
+        container.innerHTML = '<div class="glass-card rounded-3xl p-8 text-center text-sm font-medium">ยังไม่มีรายการจองคิว</div>';
+        return;
+      }
+      container.innerHTML = list.map(b => `
+        <div class="glass-card rounded-3xl p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-pink-300 border border-pink-500 text-xs font-bold">#${b.id}</span>
+              <span class="font-bold text-sm">${b.name} ${b.phone ? `(${b.phone})` : ''}</span>
+            </div>
+            <div class="flex gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-200 border border-purple-400 text-[10px] font-bold">${b.status || 'ยืนยันแล้ว'}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${b.isBlockedByAdmin ? 'bg-rose-200 border-rose-500' : 'bg-emerald-200 border-emerald-500'} border text-[10px] font-bold">${b.isBlockedByAdmin ? 'บล็อกคิว' : `มัดจำ ${b.depositPaid}฿`}</span>
+            </div>
+          </div>
+          <div class="text-xs space-y-0.5">
+            <div><i class="fa-regular fa-calendar mr-1.5 text-pink-700"></i>${b.dateLabel || b.dateKey} • <strong>${formatHour(b.startHour)} - ${formatHour(b.endHour)} น.</strong> • คน: <strong>${b.guestCount || 0}</strong> • คงเหลือ: <strong>${b.remain || 0}฿</strong></div>
+            <div class="bg-white/60 rounded-xl px-2.5 py-1.5 text-[11px]">${(b.breakdown && b.breakdown.length ? b.breakdown : [b.service]).map(x => `<div>• ${x}</div>`).join('')}</div>
+            ${b.adminNote ? `<div class="bg-amber-100 border border-amber-400 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-amber-950"><i class="fa-solid fa-note-sticky mr-1"></i>โน้ตแอดมิน: ${b.adminNote}</div>` : ''}
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="openEditor('${b.id}')" class="px-3 py-1.5 rounded-xl bg-sky-200 border border-sky-500 text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i>แก้ไข</button>
+            <button type="button" onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-rose-200 border border-rose-500 text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    syncAuthUI();
+  </script>
+</body>
+</html>
