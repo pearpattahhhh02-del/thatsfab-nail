@@ -29,7 +29,6 @@
     };
   </script>
   <style>
-    /* Strictly pastel background — NO pure white (#fff) or cream anywhere */
     body {
       font-family: 'Noto Sans Thai', sans-serif;
       background: linear-gradient(135deg, #f7c6db 0%, #dcc6ff 38%, #bfe0ff 72%, #bff2dc 100%);
@@ -65,9 +64,7 @@
       border: 2px solid #b490e6;
       color: #3b1e54;
     }
-    .pastel-input::placeholder {
-      color: #7c5ca8;
-    }
+    .pastel-input::placeholder { color: #7c5ca8; }
     .pastel-input:focus {
       outline: none;
       border-color: #d9468f;
@@ -142,7 +139,6 @@
       color: #bbf7d0;
     }
 
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(216, 194, 255, 0.4); border-radius: 99px; }
     ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.55); border-radius: 99px; }
@@ -194,7 +190,6 @@
     <header class="glass-card rounded-3xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <!-- Shop Logo Slot with Metallic-Blue Circular Fallback -->
           <div class="w-14 h-14 rounded-full shrink-0 overflow-hidden logo-fallback flex items-center justify-center relative">
             <img
               src="logo.png.PNG"
@@ -210,7 +205,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="font-cute text-xl font-bold text-pastelText truncate">Thatsfab.nail 💅🏻</h1>
-            <p class="text-xs font-medium text-purple-900 truncate">เปิด 11:00 - 22:00 น. • ช่าง 1 คน • มัดจำ 100฿/คน</p>
+            <p class="text-xs font-medium text-purple-900 truncate">เปิด 11:00 - 23:00 น. • ช่าง 1 คน • มัดจำ 100฿/คน</p>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-full bg-pastelMint border border-emerald-500 text-[10px] font-bold text-emerald-950 shrink-0">
@@ -218,7 +213,6 @@
         </span>
       </div>
 
-      <!-- Tab Toggle: Customer Booking vs Admin Dashboard -->
       <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-purple-300/60 border border-purple-400">
         <button id="tabCustomer" type="button" onclick="switchTab('customer')" class="tab-active py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition">
           <i class="fa-regular fa-calendar-check"></i>
@@ -257,15 +251,14 @@
         </div>
       </div>
 
-      <!-- STEP 1: PARTY SIZE, MATCHING & SERVICES -->
+      <!-- STEP 1 -->
       <section id="step1" class="space-y-4">
-        <!-- Promo Banner -->
         <div class="card-blue rounded-3xl p-3.5 text-center space-y-1">
           <div class="font-cute text-sm font-bold text-pastelText">
             💅🏻 ราคาเดียว 250฿ ทั้งมือและเท้า 🦶🏻
           </div>
           <p class="text-xs font-medium text-purple-900">
-            ต่อเล็บหรือใส่อะไหล่จัดเต็มแค่ไหน <strong>ไม่บวกเพิ่ม!</strong> มีเพิ่มเฉพาะค่าถอดเล็บค่ะ
+            ต่อเล็บหรือใส่อะไหล่จัดเต็มแค่ไหน <strong>ไม่บวกเพิ่ม!</strong> ทำเล็บอย่างเดียว 1 ชม. 30 นาที • ถอดเจล +15 นาที • ถอด PVC +30 นาทีค่ะ
           </p>
         </div>
 
@@ -300,7 +293,7 @@
           <p class="text-[11px] text-purple-900 text-center">ค่าบริการ ค่าถอดเล็บ ระยะเวลา และค่ามัดจำ (คนละ 100฿) คำนวณตามจำนวนคนอัตโนมัติค่ะ</p>
         </div>
 
-        <!-- Party Service Matching Selector (shown when guestCount >= 2) -->
+        <!-- Party Service Matching Selector -->
         <div id="partyMatchCard" class="hidden glass-card rounded-3xl p-4 space-y-3">
           <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-pink-300 border border-pink-500 text-xs flex items-center justify-center">
@@ -309,21 +302,11 @@
             ทุกคนทำบริการเหมือนกันหรือไม่? <span class="text-rose-700 text-xs">*</span>
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick="selectPartyMatch('same')"
-              data-match="same"
-              class="party-match-btn p-3 rounded-2xl border-2 text-left transition bg-sky-200/80 border-sky-400"
-            >
+            <button type="button" onclick="selectPartyMatch('same')" data-match="same" class="party-match-btn p-3 rounded-2xl border-2 text-left transition bg-sky-200/80 border-sky-400">
               <div class="font-bold text-sm text-pastelText">ทำเหมือนกันทั้งหมด</div>
               <div class="text-[11px] text-purple-900">ใช้บริการและค่าถอดเล็บตามด้านล่างทุกคน</div>
             </button>
-            <button
-              type="button"
-              onclick="selectPartyMatch('different')"
-              data-match="different"
-              class="party-match-btn p-3 rounded-2xl border-2 text-left transition bg-sky-200/80 border-sky-400"
-            >
+            <button type="button" onclick="selectPartyMatch('different')" data-match="different" class="party-match-btn p-3 rounded-2xl border-2 text-left transition bg-sky-200/80 border-sky-400">
               <div class="font-bold text-sm text-pastelText">ทำไม่เหมือนกัน (ระบุแยกแต่ละคน)</div>
               <div class="text-[11px] text-purple-900">เลือกบริการและค่าถอดเล็บแยกทีละคน</div>
             </button>
@@ -334,7 +317,7 @@
           </div>
         </div>
 
-        <!-- Individual Per-Person Selection Cards (when partyMatch === 'different') -->
+        <!-- Individual Per-Person Selection Cards -->
         <div id="individualGuestsContainer" class="hidden space-y-3"></div>
 
         <!-- Shared Service Selection -->
@@ -348,34 +331,34 @@
             <span>กรุณาเลือกบริการทำเล็บค่ะ</span>
           </div>
           <div class="space-y-2.5">
-            <button type="button" onclick="selectService('hand', 'ทำเล็บมือ (รวมต่อ/อะไหล่)', 250, 2)" data-id="hand" class="service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400">
+            <button type="button" onclick="selectService('hand', 'ทำเล็บมือ (รวมต่อ/อะไหล่)', 250, 90)" data-id="hand" class="service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400">
               <div class="flex items-center gap-3">
                 <span class="text-2xl">💅🏻</span>
                 <div>
                   <div class="font-bold text-sm text-pastelText">ทำเล็บมือ (รวมต่อ/อะไหล่)</div>
-                  <div class="text-[11px] text-purple-900">ใช้เวลา 2 ชม. / คน</div>
+                  <div class="text-[11px] text-purple-900">ใช้เวลา 1 ชม. 30 นาที / คน</div>
                 </div>
               </div>
               <span class="font-cute text-base font-bold text-purple-950">250฿</span>
             </button>
 
-            <button type="button" onclick="selectService('foot', 'ทำเล็บเท้า (รวมต่อ/อะไหล่)', 250, 2)" data-id="foot" class="service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400">
+            <button type="button" onclick="selectService('foot', 'ทำเล็บเท้า (รวมต่อ/อะไหล่)', 250, 90)" data-id="foot" class="service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400">
               <div class="flex items-center gap-3">
                 <span class="text-2xl">🦶🏻</span>
                 <div>
                   <div class="font-bold text-sm text-pastelText">ทำเล็บเท้า (รวมต่อ/อะไหล่)</div>
-                  <div class="text-[11px] text-purple-900">ใช้เวลา 2 ชม. / คน</div>
+                  <div class="text-[11px] text-purple-900">ใช้เวลา 1 ชม. 30 นาที / คน</div>
                 </div>
               </div>
               <span class="font-cute text-base font-bold text-purple-950">250฿</span>
             </button>
 
-            <button type="button" onclick="selectService('both', 'ทำทั้งมือและเท้า (รวมต่อ/อะไหล่)', 500, 4)" data-id="both" class="service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400">
+            <button type="button" onclick="selectService('both', 'ทำทั้งมือและเท้า (รวมต่อ/อะไหล่)', 500, 180)" data-id="both" class="service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400">
               <div class="flex items-center gap-3">
                 <span class="text-2xl">💅🏻🦶🏻</span>
                 <div>
                   <div class="font-bold text-sm text-pastelText">ทำทั้งมือและเท้า (รวมต่อ/อะไหล่)</div>
-                  <div class="text-[11px] text-purple-900">ใช้เวลา 4 ชม. / คน</div>
+                  <div class="text-[11px] text-purple-900">ใช้เวลา 3 ชม. / คน</div>
                 </div>
               </div>
               <span class="font-cute text-base font-bold text-purple-950">500฿</span>
@@ -383,7 +366,7 @@
           </div>
         </div>
 
-        <!-- Shared Removal Add-on -->
+        <!-- Shared Removal Add-on (Hand + Conditional Foot) -->
         <div id="mainRemovalCard" class="glass-card rounded-3xl p-4 space-y-3">
           <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-pastelMint border border-emerald-500 text-xs flex items-center justify-center">+</span>
@@ -391,24 +374,51 @@
           </h2>
           <div id="mainRemovalError" class="hidden error-msg">
             <i class="fa-solid fa-circle-exclamation"></i>
-            <span>กรุณาเลือกตัวเลือกค่าถอดเล็บ (หรือเลือกไม่ถอด) ค่ะ</span>
+            <span id="mainRemovalErrorText">กรุณาเลือกตัวเลือกค่าถอดเล็บให้ครบค่ะ</span>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="selectRemoval('none', 'ไม่ถอดเล็บ', 0)" data-id="none" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
-              <div class="text-xl">🌿</div>
-              <div class="text-xs font-bold text-pastelText">ไม่ถอดเล็บ</div>
-              <div class="text-[11px] font-bold text-purple-900">0฿</div>
-            </button>
-            <button type="button" onclick="selectRemoval('gel', 'ถอดเล็บเจล', 50)" data-id="gel" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
-              <div class="text-xl">🧴</div>
-              <div class="text-xs font-bold text-pastelText">ถอดเล็บเจล</div>
-              <div class="text-[11px] font-bold text-purple-900">+50฿</div>
-            </button>
-            <button type="button" onclick="selectRemoval('pvc', 'ถอดเล็บ PVC', 100)" data-id="pvc" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
-              <div class="text-xl">🫧</div>
-              <div class="text-xs font-bold text-pastelText">ถอด PVC</div>
-              <div class="text-[11px] font-bold text-purple-900">+100฿</div>
-            </button>
+
+          <!-- Hand Removal -->
+          <div id="sharedHandRemovalBlock" class="space-y-1.5">
+            <div class="text-xs font-bold text-purple-950">💅🏻 ถอดเล็บมือ:</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectRemoval('hand', 'none', 'ไม่ถอดเล็บมือ', 0, 0)" data-target="hand" data-id="none" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
+                <div class="text-xl">🌿</div>
+                <div class="text-xs font-bold text-pastelText">ไม่ถอด</div>
+                <div class="text-[10px] font-bold text-purple-900">0฿ • 0 นาที</div>
+              </button>
+              <button type="button" onclick="selectRemoval('hand', 'gel', 'ถอดเล็บเจลมือ', 50, 15)" data-target="hand" data-id="gel" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
+                <div class="text-xl">🧴</div>
+                <div class="text-xs font-bold text-pastelText">ถอดเจล</div>
+                <div class="text-[10px] font-bold text-purple-900">+50฿ • +15 นาที</div>
+              </button>
+              <button type="button" onclick="selectRemoval('hand', 'pvc', 'ถอด PVC มือ', 100, 30)" data-target="hand" data-id="pvc" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
+                <div class="text-xl">🫧</div>
+                <div class="text-xs font-bold text-pastelText">ถอด PVC</div>
+                <div class="text-[10px] font-bold text-purple-900">+100฿ • +30 นาที</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Foot Removal (Shown when service includes foot or both) -->
+          <div id="sharedFootRemovalBlock" class="hidden space-y-1.5 pt-2 border-t border-purple-400/50">
+            <div class="text-xs font-bold text-purple-950">🦶🏻 ถอดเล็บเท้า (มีทำเล็บเท้า):</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectRemoval('foot', 'none', 'ไม่ถอดเล็บเท้า', 0, 0)" data-target="foot" data-id="none" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
+                <div class="text-xl">🌿</div>
+                <div class="text-xs font-bold text-pastelText">ไม่ถอด</div>
+                <div class="text-[10px] font-bold text-purple-900">0฿ • 0 นาที</div>
+              </button>
+              <button type="button" onclick="selectRemoval('foot', 'gel', 'ถอดเล็บเจลเท้า', 50, 15)" data-target="foot" data-id="gel" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
+                <div class="text-xl">🧴</div>
+                <div class="text-xs font-bold text-pastelText">ถอดเจล</div>
+                <div class="text-[10px] font-bold text-purple-900">+50฿ • +15 นาที</div>
+              </button>
+              <button type="button" onclick="selectRemoval('foot', 'pvc', 'ถอด PVC เท้า', 100, 30)" data-target="foot" data-id="pvc" class="removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400">
+                <div class="text-xl">🫧</div>
+                <div class="text-xs font-bold text-pastelText">ถอด PVC</div>
+                <div class="text-[10px] font-bold text-purple-900">+100฿ • +30 นาที</div>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -448,14 +458,13 @@
         </button>
       </section>
 
-      <!-- STEP 2: DATE, TIME & CUSTOMER INFO -->
+      <!-- STEP 2 -->
       <section id="step2" class="hidden space-y-4">
         <button type="button" onclick="goToStep(1)" class="btn-secondary px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
           <i class="fa-solid fa-arrow-left"></i>
           กลับไปแก้บริการ
         </button>
 
-        <!-- Date Selection -->
         <div class="glass-card rounded-3xl p-4 space-y-3">
           <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
             <i class="fa-regular fa-calendar-days text-pink-700"></i>
@@ -464,19 +473,18 @@
           <div id="dateGrid" class="flex gap-2 overflow-x-auto pb-1"></div>
         </div>
 
-        <!-- Smart Single-Technician Time Slots -->
         <div id="timeSlotCard" class="glass-card rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
               <i class="fa-regular fa-clock text-purple-700"></i>
-              เลือกเวลาเริ่ม <span id="slotDurationBadge" class="text-xs font-sans font-bold text-pink-800">(ใช้เวลา 2 ชม.)</span>
+              เลือกเวลาเริ่ม <span id="slotDurationBadge" class="text-xs font-sans font-bold text-pink-800">(ใช้เวลา 1 ชม. 30 นาที)</span>
             </h2>
             <span class="text-[11px] font-bold text-purple-900 bg-sky-200 border border-sky-400 px-2 py-0.5 rounded-full">
-              ช่าง 1 คน • 11:00-22:00 น.
+              ช่าง 1 คน • 11:00-23:00 น.
             </span>
           </div>
           <p class="text-[11px] text-purple-900">
-            ระบบคำนวณคิวชนกันให้อัตโนมัติ (เช่น คิว 11:00 ทำ 2 ชม. จะว่างอีกที 13:00 น. และถ้าคิว 13:00 ทำ 4 ชม. จะว่างอีกที 17:00 น.)
+            ระบบคำนวณคิวชนกันให้อัตโนมัติตามเวลาทำจริง (รวมเวลาถอดเจล +15 นาที และถอด PVC +30 นาที)
           </p>
           <div id="timeSlotError" class="hidden error-msg">
             <i class="fa-solid fa-circle-exclamation"></i>
@@ -485,7 +493,6 @@
           <div id="timeSlotGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Customer Info Form -->
         <div id="custInfoCard" class="glass-card rounded-3xl p-4 space-y-3">
           <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
             <i class="fa-solid fa-user-pen text-sky-700"></i>
@@ -494,13 +501,7 @@
           <div class="space-y-2.5">
             <div id="custNameWrap" class="rounded-2xl p-2 transition">
               <label class="text-xs font-bold text-purple-900 block mb-1">ชื่อเล่น / ชื่อผู้จอง *</label>
-              <input
-                id="custNameInput"
-                type="text"
-                placeholder="เช่น น้องแพร, คุณมิ้นท์"
-                oninput="clearFieldError('custNameWrap', 'custNameError')"
-                class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium"
-              />
+              <input id="custNameInput" type="text" placeholder="เช่น น้องแพร, คุณมิ้นท์" oninput="clearFieldError('custNameWrap', 'custNameError')" class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium" />
               <div id="custNameError" class="hidden error-msg">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <span>กรุณากรอกชื่อผู้จองค่ะ</span>
@@ -508,14 +509,7 @@
             </div>
             <div id="custPhoneWrap" class="rounded-2xl p-2 transition">
               <label class="text-xs font-bold text-purple-900 block mb-1">เบอร์โทรศัพท์ติดต่อ *</label>
-              <input
-                id="custPhoneInput"
-                type="tel"
-                maxlength="10"
-                placeholder="08xxxxxxxx"
-                oninput="clearFieldError('custPhoneWrap', 'custPhoneError')"
-                class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium"
-              />
+              <input id="custPhoneInput" type="tel" maxlength="10" placeholder="08xxxxxxxx" oninput="clearFieldError('custPhoneWrap', 'custPhoneError')" class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium" />
               <div id="custPhoneError" class="hidden error-msg">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <span>กรุณากรอกเบอร์โทรศัพท์ให้ครบถ้วน (9-10 หลัก) ค่ะ</span>
@@ -524,7 +518,6 @@
           </div>
         </div>
 
-        <!-- Punctuality Notice -->
         <div class="card-notice rounded-2xl p-3 text-xs font-medium text-purple-950 flex items-start gap-2">
           <i class="fa-solid fa-clock text-pink-700 mt-0.5 text-sm"></i>
           <span><strong>หมายเหตุสำคัญ:</strong> รบกวนตรงต่อเวลา หากเลทเกิน 15 นาที ขออนุญาตเลื่อนคิว เนื่องจากกระทบกับคิวต่อไปของช่างทั้งหมดค่ะ</span>
@@ -535,9 +528,8 @@
         </button>
       </section>
 
-      <!-- STEP 3: PAYMENT, SLIP & REFERENCE UPLOAD -->
+      <!-- STEP 3 -->
       <section id="step3" class="hidden space-y-4">
-        <!-- Countdown Banner -->
         <div class="card-blue rounded-2xl p-3 flex items-center justify-between">
           <div class="flex items-center gap-2 text-xs font-bold text-pastelText">
             <i class="fa-solid fa-hourglass-half text-pink-700 animate-pulse"></i>
@@ -555,16 +547,9 @@
             <p id="paymentDepositBreakdown" class="text-[11px] font-bold text-pink-900 mt-0.5">มัดจำคนละ 100฿ × 1 คน = 100฿</p>
           </div>
 
-          <!-- QR Code Card Slot -->
           <div class="qr-card-surface rounded-2xl p-3 max-w-[260px] mx-auto space-y-2">
             <div id="qrImageContainer" class="rounded-xl overflow-hidden flex items-center justify-center">
-              <img
-                id="qrImgEl"
-                src="qr-payment.png.JPG"
-                alt="QR PromptPay Thatsfab.nail"
-                class="w-full h-auto rounded-xl"
-                onerror="renderFallbackQR(this)"
-              />
+              <img id="qrImgEl" src="qr-payment.png.JPG" alt="QR PromptPay Thatsfab.nail" class="w-full h-auto rounded-xl" onerror="renderFallbackQR(this)" />
             </div>
             <div class="flex gap-2 justify-center">
               <button type="button" onclick="openQrModal()" class="flex-1 py-1.5 rounded-xl bg-sky-300 border border-sky-600 text-sky-950 text-xs font-bold">
@@ -576,17 +561,10 @@
             </div>
           </div>
 
-          <!-- KBank Account Info -->
           <div class="card-mint rounded-2xl p-3.5 text-left space-y-2.5">
             <div class="flex items-center gap-2.5">
-              <!-- KBank Logo Slot with Green Fallback Badge -->
               <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 kbank-badge flex items-center justify-center">
-                <img
-                  src="kbank-logo.png.JPG"
-                  alt="KBank"
-                  class="w-full h-full object-cover"
-                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                />
+                <img src="kbank-logo.png.JPG" alt="KBank" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                 <span class="hidden w-full h-full items-center justify-center font-cute text-xs font-bold">K+</span>
               </div>
               <div>
@@ -602,13 +580,11 @@
             </div>
           </div>
 
-          <!-- Punctuality Notice -->
           <div class="card-notice rounded-2xl p-3 text-left text-xs font-medium text-purple-950 flex items-start gap-2">
             <i class="fa-solid fa-clock text-pink-700 mt-0.5 text-sm"></i>
             <span><strong>หมายเหตุสำคัญ:</strong> รบกวนตรงต่อเวลา หากเลทเกิน 15 นาที ขออนุญาตเลื่อนคิว เนื่องจากกระทบกับคิวต่อไปของช่างทั้งหมดค่ะ</span>
           </div>
 
-          <!-- Slip Upload -->
           <div id="slipUploadCard" class="text-left space-y-2 pt-1 rounded-2xl p-2 transition">
             <label class="text-xs font-bold text-purple-950 block">แนบสลิปโอนเงินเพื่อยืนยันคิว *</label>
             <label for="slipInput" class="block w-full p-4 rounded-2xl border-2 border-dashed border-purple-600 bg-purple-300/60 hover:bg-purple-300/80 text-center cursor-pointer transition">
@@ -622,7 +598,6 @@
             </div>
           </div>
 
-          <!-- Reference Nail Photo Upload -->
           <div class="text-left space-y-2 pt-2 border-t-2 border-purple-400/60">
             <label class="text-xs font-bold text-purple-950 flex items-center gap-1.5">
               <i class="fa-solid fa-wand-magic-sparkles text-pink-700"></i>
@@ -647,7 +622,7 @@
         </button>
       </section>
 
-      <!-- STEP 4: CONFIRMATION TICKET -->
+      <!-- STEP 4 -->
       <section id="step4" class="hidden space-y-4">
         <div class="glass-card rounded-3xl p-5 space-y-4 text-center">
           <div class="w-16 h-16 mx-auto rounded-full bg-pastelMint border-2 border-emerald-500 flex items-center justify-center text-3xl text-emerald-900">
@@ -659,85 +634,50 @@
           </div>
 
           <div class="card-blue rounded-2xl p-3.5 text-left space-y-2 text-xs">
-            <div class="flex justify-between">
-              <span class="text-purple-900">รหัสการจอง:</span>
-              <span id="receiptCode" class="font-cute font-bold text-pink-900">#TF103</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-purple-900">ชื่อผู้จอง:</span>
-              <span id="recName" class="font-bold text-pastelText">-</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-purple-900">เบอร์โทร:</span>
-              <span id="recPhone" class="font-bold text-pastelText">-</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-purple-900">จำนวนผู้รับบริการ:</span>
-              <span id="recGuests" class="font-bold text-pastelText">-</span>
-            </div>
+            <div class="flex justify-between"><span class="text-purple-900">รหัสการจอง:</span><span id="receiptCode" class="font-cute font-bold text-pink-900">#TF103</span></div>
+            <div class="flex justify-between"><span class="text-purple-900">ชื่อผู้จอง:</span><span id="recName" class="font-bold text-pastelText">-</span></div>
+            <div class="flex justify-between"><span class="text-purple-900">เบอร์โทร:</span><span id="recPhone" class="font-bold text-pastelText">-</span></div>
+            <div class="flex justify-between"><span class="text-purple-900">จำนวนผู้รับบริการ:</span><span id="recGuests" class="font-bold text-pastelText">-</span></div>
             <div class="pt-1 border-t border-sky-400/60 space-y-1">
               <span class="text-purple-900 block font-bold">รายละเอียดบริการรายบุคคล:</span>
               <div id="recServiceList" class="bg-purple-200/70 border border-purple-300 rounded-xl p-2 space-y-0.5 text-[11px] font-medium text-pastelText"></div>
             </div>
-            <div class="flex justify-between pt-1">
-              <span class="text-purple-900">วันและเวลา:</span>
-              <span id="recDateTime" class="font-bold text-pastelText text-right">-</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-purple-900">ระยะเวลาทำรวม:</span>
-              <span id="recDuration" class="font-bold text-pastelText">-</span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-purple-900 shrink-0">รูปเรฟลายเล็บ:</span>
-              <span id="recRefStatus" class="font-bold text-purple-950 text-right">ไม่ได้แนบรูปเรฟ</span>
-            </div>
+            <div class="flex justify-between pt-1"><span class="text-purple-900">วันและเวลา:</span><span id="recDateTime" class="font-bold text-pastelText text-right">-</span></div>
+            <div class="flex justify-between"><span class="text-purple-900">ระยะเวลาทำรวม:</span><span id="recDuration" class="font-bold text-pastelText">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-purple-900 shrink-0">รูปเรฟลายเล็บ:</span><span id="recRefStatus" class="font-bold text-purple-950 text-right">ไม่ได้แนบรูปเรฟ</span></div>
             <div id="recRefPreviewGrid" class="hidden grid grid-cols-3 gap-2 pt-1"></div>
             <div class="pt-2 border-t border-sky-400/60 flex justify-between font-bold text-emerald-950">
-              <span id="recDepositLabel">มัดจำที่จ่ายแล้ว:</span>
-              <span id="recDeposit">-</span>
+              <span id="recDepositLabel">มัดจำที่จ่ายแล้ว:</span><span id="recDeposit">-</span>
             </div>
             <div class="flex justify-between font-bold text-pink-900">
-              <span>ยอดคงเหลือจ่ายหน้าร้าน:</span>
-              <span id="recRemain">-</span>
+              <span>ยอดคงเหลือจ่ายหน้าร้าน:</span><span id="recRemain">-</span>
             </div>
           </div>
 
-          <!-- Punctuality Notice -->
           <div class="card-notice rounded-2xl p-3 text-left text-xs font-medium text-purple-950 flex items-start gap-2">
             <i class="fa-solid fa-clock text-pink-700 mt-0.5 text-sm"></i>
             <span><strong>หมายเหตุสำคัญ:</strong> รบกวนตรงต่อเวลา หากเลทเกิน 15 นาที ขออนุญาตเลื่อนคิว เนื่องจากกระทบกับคิวต่อไปของช่างทั้งหมดค่ะ</span>
           </div>
 
-          <!-- Google Maps & Small Soi Directions -->
           <div class="card-mint rounded-2xl p-3.5 text-left space-y-2">
             <div class="font-bold text-xs text-emerald-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-location-dot text-rose-700"></i>
-              การเดินทางมาร้าน Thatsfab.nail
+              <i class="fa-solid fa-location-dot text-rose-700"></i>การเดินทางมาร้าน Thatsfab.nail
             </div>
             <p class="text-[11px] text-emerald-950 leading-relaxed">
               ร้านอยู่ใน <strong>ซอยเล็ก</strong> แนะนำให้เปิดแผนที่และชะลอรถเมื่อใกล้ถึงทางเข้าซอย หากหาทางเข้าไม่เจอทักแชท/โทรสอบถามช่างได้เลยนะคะ
             </p>
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Thatsfab.nail"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full py-2.5 rounded-xl bg-sky-300 border-2 border-sky-600 text-sky-950 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition"
-            >
-              <i class="fa-solid fa-map-location-dot"></i>
-              เปิด Google Maps: Thatsfab.nail
+            <a href="https://www.google.com/maps/search/?api=1&query=Thatsfab.nail" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-sky-300 border-2 border-sky-600 text-sky-950 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
+              <i class="fa-solid fa-map-location-dot"></i>เปิด Google Maps: Thatsfab.nail
             </a>
           </div>
 
-          <button type="button" onclick="resetBooking()" class="btn-primary w-full py-3 rounded-2xl text-sm">
-            จองคิวใหม่เพิ่มเติม
-          </button>
+          <button type="button" onclick="resetBooking()" class="btn-primary w-full py-3 rounded-2xl text-sm">จองคิวใหม่เพิ่มเติม</button>
         </div>
       </section>
     </main>
 
     <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
     <main id="adminView" class="hidden space-y-4">
-      <!-- Admin Login Gate -->
       <div id="adminLoginCard" class="glass-card rounded-3xl p-5 space-y-4">
         <div class="text-center space-y-1">
           <div class="w-12 h-12 mx-auto rounded-full bg-purple-300 border-2 border-purple-500 flex items-center justify-center text-xl text-purple-950">
@@ -750,22 +690,11 @@
         <div class="space-y-2.5">
           <div>
             <label class="text-xs font-bold text-purple-900 block mb-1">ชื่อผู้ใช้ / อีเมล</label>
-            <input
-              id="adminUserInput"
-              type="text"
-              placeholder="admin"
-              class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium"
-            />
+            <input id="adminUserInput" type="text" placeholder="admin" class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium" />
           </div>
           <div>
             <label class="text-xs font-bold text-purple-900 block mb-1">รหัสผ่าน</label>
-            <input
-              id="adminPassInput"
-              type="password"
-              placeholder="••••"
-              onkeydown="if(event.key==='Enter') adminLogin();"
-              class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium"
-            />
+            <input id="adminPassInput" type="password" placeholder="••••" onkeydown="if(event.key==='Enter') adminLogin();" class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium" />
           </div>
           <div id="adminLoginError" class="hidden error-msg">
             <i class="fa-solid fa-triangle-exclamation"></i>
@@ -779,14 +708,9 @@
 
         <div class="card-blue rounded-2xl p-3 text-[11px] text-purple-950 space-y-1">
           <div><strong>ทดสอบใน Preview:</strong> ชื่อผู้ใช้ <code class="px-1 bg-sky-300 rounded font-bold">admin</code> / รหัสผ่าน <code class="px-1 bg-sky-300 rounded font-bold">1234</code></div>
-          <div class="text-purple-900">
-            <i class="fa-solid fa-shield-halved mr-1"></i>
-            เมื่อเปิดเว็บจริง แนะนำให้เชื่อม <strong>Supabase Auth + Row Level Security (RLS)</strong> เพื่อเข้ารหัสรหัสผ่านบนเซิร์ฟเวอร์และป้องกันการแฮ็คก่อกวนค่ะ
-          </div>
         </div>
       </div>
 
-      <!-- Protected Admin Content -->
       <div id="adminDashboardContent" class="hidden space-y-4">
         <div class="flex items-center justify-between px-1">
           <span class="text-xs font-bold text-emerald-950 bg-pastelMint border border-emerald-500 px-3 py-1 rounded-full">
@@ -797,7 +721,6 @@
           </button>
         </div>
 
-        <!-- Summary Stats -->
         <div class="grid grid-cols-3 gap-2.5">
           <div class="card-blue rounded-2xl p-3 text-center">
             <div class="text-[11px] font-bold text-purple-900">จำนวนคิว</div>
@@ -813,11 +736,9 @@
           </div>
         </div>
 
-        <!-- Block Time Slot Tool -->
         <div class="glass-card rounded-3xl p-4 space-y-3">
           <h3 class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
-            <i class="fa-solid fa-ban text-rose-700"></i>
-            ปิด/บล็อกช่วงเวลาที่ช่างไม่ว่าง
+            <i class="fa-solid fa-ban text-rose-700"></i>ปิด/บล็อกช่วงเวลาที่ช่างไม่ว่าง
           </h3>
           <div class="grid grid-cols-2 gap-2">
             <select id="adminBlockDate" class="pastel-input px-2.5 py-2 rounded-xl text-xs font-bold"></select>
@@ -825,7 +746,9 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="adminBlockDuration" class="pastel-input px-2.5 py-2 rounded-xl text-xs font-bold">
+              <option value="1.5">บล็อก 1 ชม. 30 นาที</option>
               <option value="2">บล็อก 2 ชม.</option>
+              <option value="3">บล็อก 3 ชม.</option>
               <option value="4">บล็อก 4 ชม.</option>
             </select>
             <input id="adminBlockReason" type="text" placeholder="เหตุผล เช่น ช่างพัก" class="pastel-input px-2.5 py-2 rounded-xl text-xs font-medium" />
@@ -835,7 +758,6 @@
           </button>
         </div>
 
-        <!-- Bookings List -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
             <h3 class="font-cute text-base font-bold text-pastelText">รายการจองทั้งหมด</h3>
@@ -850,19 +772,20 @@
   <script>
     // ==================== CONSTANTS & DATES ====================
     const OPEN_HOUR = 11;
-    const CLOSE_HOUR = 22;
+    const CLOSE_HOUR = 23; // 11:00 - 23:00
     const ALL_START_HOURS = [];
-    for (let h = OPEN_HOUR; h <= CLOSE_HOUR - 2; h++) ALL_START_HOURS.push(h);
+    for (let h = OPEN_HOUR; h <= CLOSE_HOUR - 1.5; h += 0.5) ALL_START_HOURS.push(h);
 
     const SERVICE_OPTIONS = [
-      { id: 'hand', name: 'ทำเล็บมือ (รวมต่อ/อะไหล่)', short: 'มือ', price: 250, duration: 2, emoji: '💅🏻' },
-      { id: 'foot', name: 'ทำเล็บเท้า (รวมต่อ/อะไหล่)', short: 'เท้า', price: 250, duration: 2, emoji: '🦶🏻' },
-      { id: 'both', name: 'ทำทั้งมือและเท้า (รวมต่อ/อะไหล่)', short: 'มือ+เท้า', price: 500, duration: 4, emoji: '💅🏻🦶🏻' }
+      { id: 'hand', name: 'ทำเล็บมือ (รวมต่อ/อะไหล่)', short: 'มือ', price: 250, minutes: 90, hasHand: true, hasFoot: false, emoji: '💅🏻' },
+      { id: 'foot', name: 'ทำเล็บเท้า (รวมต่อ/อะไหล่)', short: 'เท้า', price: 250, minutes: 90, hasHand: false, hasFoot: true, emoji: '🦶🏻' },
+      { id: 'both', name: 'ทำทั้งมือและเท้า (รวมต่อ/อะไหล่)', short: 'มือ+เท้า', price: 500, minutes: 180, hasHand: true, hasFoot: true, emoji: '💅🏻🦶🏻' }
     ];
+
     const REMOVAL_OPTIONS = [
-      { id: 'none', name: 'ไม่ถอดเล็บ', short: 'ไม่ถอด', price: 0, emoji: '🌿' },
-      { id: 'gel', name: 'ถอดเล็บเจล', short: 'ถอดเจล', price: 50, emoji: '🧴' },
-      { id: 'pvc', name: 'ถอดเล็บ PVC', short: 'ถอด PVC', price: 100, emoji: '🫧' }
+      { id: 'none', name: 'ไม่ถอดเล็บ', short: 'ไม่ถอด', price: 0, minutes: 0, emoji: '🌿' },
+      { id: 'gel', name: 'ถอดเล็บเจล', short: 'ถอดเจล', price: 50, minutes: 15, emoji: '🧴' },
+      { id: 'pvc', name: 'ถอดเล็บ PVC', short: 'ถอด PVC', price: 100, minutes: 30, emoji: '🫧' }
     ];
 
     function buildDatesList() {
@@ -884,7 +807,19 @@
     const datesList = buildDatesList();
 
     function formatHour(h) {
-      return `${String(h).padStart(2, '0')}:00`;
+      const totalMins = Math.round(h * 60);
+      const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+      const mm = String(totalMins % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function formatDurationMinutes(mins) {
+      if (!mins || mins <= 0) return '-';
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h} ชม. ${m} นาที`;
+      if (h > 0) return `${h} ชม.`;
+      return `${m} นาที`;
     }
 
     // ==================== STATE ====================
@@ -892,12 +827,15 @@
       serviceId: null,
       serviceName: '',
       servicePrice: 0,
-      durationHours: 0,
-      removalId: null,
-      removalName: '',
-      removalPrice: 0,
+      serviceMinutes: 0,
+      handRemovalId: null,
+      handRemovalPrice: 0,
+      handRemovalMinutes: 0,
+      footRemovalId: null,
+      footRemovalPrice: 0,
+      footRemovalMinutes: 0,
       guestCount: 1,
-      partyMatch: null, // null | 'same' | 'different'
+      partyMatch: null,
       guestSelections: [],
       depositPerPerson: 100,
       selectedDate: datesList[0],
@@ -919,33 +857,15 @@
           guestCount: 1,
           depositPaid: 100,
           service: 'ทำเล็บมือ (รวมต่อ/อะไหล่)',
-          durationHours: 2,
-          removal: 'ถอดเล็บเจล',
-          breakdown: ['คนที่ 1: มือ + ถอดเจล'],
+          durationMinutes: 105,
+          removal: 'ถอดเจลมือ',
+          breakdown: ['คนที่ 1: มือ + ถอดเจลมือ'],
           refCount: 1,
           dateKey: datesList[0].key,
           dateLabel: datesList[0].label,
           startHour: 11,
-          endHour: 13,
+          endHour: 12.75,
           remain: 200,
-          isBlockedByAdmin: false
-        },
-        {
-          id: 'TF102',
-          name: 'คุณมิ้นท์',
-          phone: '0924445566',
-          guestCount: 2,
-          depositPaid: 200,
-          service: 'ระบุแยก 2 คน',
-          durationHours: 4,
-          removal: 'ดูรายละเอียดแยกคน',
-          breakdown: ['คนที่ 1: มือ + ไม่ถอด', 'คนที่ 2: เท้า + ไม่ถอด'],
-          refCount: 0,
-          dateKey: datesList[0].key,
-          dateLabel: datesList[0].label,
-          startHour: 13,
-          endHour: 17,
-          remain: 300,
           isBlockedByAdmin: false
         }
       ]
@@ -968,9 +888,7 @@
       const box = document.createElement('div');
       box.className = 'qr-fallback-box w-full rounded-xl overflow-hidden text-center';
       box.innerHTML = `
-        <div class="bg-sky-900 text-sky-100 py-1.5 text-[11px] font-bold tracking-wide">
-          THAI QR PAYMENT • PromptPay
-        </div>
+        <div class="bg-sky-900 text-sky-100 py-1.5 text-[11px] font-bold tracking-wide">THAI QR PAYMENT • PromptPay</div>
         <div class="p-3 bg-sky-200 flex flex-col items-center gap-1.5">
           <div class="w-32 h-32 rounded-xl border-2 border-sky-900 bg-sky-100 p-2 grid grid-cols-5 grid-rows-5 gap-1">
             ${Array.from({ length: 25 }).map((_, i) => `<div class="rounded-sm ${[0,1,2,4,5,6,10,12,14,18,19,20,22,24].includes(i) ? 'bg-sky-950' : 'bg-sky-300/60'}"></div>`).join('')}
@@ -983,15 +901,12 @@
     }
 
     function openQrModal() {
-      const src = document.getElementById('qrImageContainer').innerHTML;
-      document.getElementById('qrModalContent').innerHTML = src;
+      document.getElementById('qrModalContent').innerHTML = document.getElementById('qrImageContainer').innerHTML;
       document.getElementById('qrModal').classList.remove('hidden');
     }
 
     function closeQrModal(event) {
-      if (!event || event.target.id === 'qrModal') {
-        document.getElementById('qrModal').classList.add('hidden');
-      }
+      if (!event || event.target.id === 'qrModal') document.getElementById('qrModal').classList.add('hidden');
     }
 
     function saveQrImage() {
@@ -1005,21 +920,16 @@
     }
 
     function copyAccountNumber() {
-      const acc = '0633695180';
       const ta = document.createElement('textarea');
-      ta.value = acc;
+      ta.value = '0633695180';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('คัดลอกเลขบัญชี 0633695180 แล้วค่ะ');
-      } catch (e) {
-        showToast('เลขบัญชี: 0633695180');
-      }
+      try { document.execCommand('copy'); showToast('คัดลอกเลขบัญชี 0633695180 แล้วค่ะ'); }
+      catch (e) { showToast('เลขบัญชี: 0633695180'); }
       document.body.removeChild(ta);
     }
 
-    // ==================== VALIDATION & AUTO-SCROLL ====================
+    // ==================== VALIDATION ====================
     function showFieldError(containerId, errorId, message) {
       const box = document.getElementById(containerId);
       const err = document.getElementById(errorId);
@@ -1041,30 +951,17 @@
     }
 
     function scrollToElement(el) {
-      if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     // ==================== TABS & STEPS ====================
     function switchTab(tab) {
-      const cust = document.getElementById('customerView');
-      const adm = document.getElementById('adminView');
-      const btnC = document.getElementById('tabCustomer');
-      const btnA = document.getElementById('tabAdmin');
-
-      if (tab === 'admin') {
-        cust.classList.add('hidden');
-        adm.classList.remove('hidden');
-        btnA.className = 'tab-active py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition';
-        btnC.className = 'tab-inactive py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition';
-        populateAdminSelects();
-        renderAdmin();
-      } else {
-        adm.classList.add('hidden');
-        cust.classList.remove('hidden');
-        btnC.className = 'tab-active py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition';
-        btnA.className = 'tab-inactive py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition';
-      }
+      const isAdmin = tab === 'admin';
+      document.getElementById('customerView').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+      document.getElementById('tabCustomer').className = `${!isAdmin ? 'tab-active' : 'tab-inactive'} py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition`;
+      document.getElementById('tabAdmin').className = `${isAdmin ? 'tab-active' : 'tab-inactive'} py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition`;
+      if (isAdmin) { populateAdminSelects(); renderAdmin(); }
     }
 
     function goToStep(step) {
@@ -1079,28 +976,50 @@
           ind.querySelector('span').className = 'w-5 h-5 rounded-full bg-sky-200 border border-sky-400 flex items-center justify-center text-[10px]';
         }
       });
-      if (step === 2) {
-        renderDateGrid();
-        renderTimeSlots();
-      }
+      if (step === 2) { renderDateGrid(); renderTimeSlots(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ==================== STEP 1 LOGIC ====================
     function ensureGuestSelectionsLength(count) {
       while (state.guestSelections.length < count) {
-        state.guestSelections.push({ serviceId: null, removalId: null });
+        state.guestSelections.push({ serviceId: null, handRemovalId: null, footRemovalId: null });
       }
       if (state.guestSelections.length > count) {
         state.guestSelections = state.guestSelections.slice(0, count);
       }
     }
 
-    function selectService(id, name, price, durationHours) {
+    function syncSharedRemovalVisibility() {
+      const svc = SERVICE_OPTIONS.find(o => o.id === state.serviceId);
+      const hasHand = svc ? svc.hasHand : true;
+      const hasFoot = svc ? svc.hasFoot : false;
+
+      document.getElementById('sharedHandRemovalBlock').classList.toggle('hidden', !hasHand);
+      document.getElementById('sharedFootRemovalBlock').classList.toggle('hidden', !hasFoot);
+
+      if (!hasHand) {
+        state.handRemovalId = null; state.handRemovalPrice = 0; state.handRemovalMinutes = 0;
+      }
+      if (!hasFoot) {
+        state.footRemovalId = null; state.footRemovalPrice = 0; state.footRemovalMinutes = 0;
+      }
+
+      document.querySelectorAll('.removal-btn').forEach(btn => {
+        const target = btn.dataset.target;
+        const id = btn.dataset.id;
+        const active = (target === 'hand' && state.handRemovalId === id) || (target === 'foot' && state.footRemovalId === id);
+        btn.className = active
+          ? 'removal-btn p-3 rounded-2xl border-2 transition text-center bg-pink-300 border-pink-600'
+          : 'removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400';
+      });
+    }
+
+    function selectService(id, name, price, minutes) {
       state.serviceId = id;
       state.serviceName = name;
       state.servicePrice = price;
-      state.durationHours = durationHours;
+      state.serviceMinutes = minutes;
       state.selectedStartHour = null;
       clearFieldError('mainServiceCard', 'mainServiceError');
 
@@ -1109,20 +1028,22 @@
           ? 'service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-pink-300 border-pink-600'
           : 'service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400';
       });
+      syncSharedRemovalVisibility();
       updateSummary();
     }
 
-    function selectRemoval(id, name, price) {
-      state.removalId = id;
-      state.removalName = name;
-      state.removalPrice = price;
+    function selectRemoval(target, id, name, price, minutes) {
+      if (target === 'hand') {
+        state.handRemovalId = id;
+        state.handRemovalPrice = price;
+        state.handRemovalMinutes = minutes;
+      } else {
+        state.footRemovalId = id;
+        state.footRemovalPrice = price;
+        state.footRemovalMinutes = minutes;
+      }
       clearFieldError('mainRemovalCard', 'mainRemovalError');
-
-      document.querySelectorAll('.removal-btn').forEach(btn => {
-        btn.className = btn.dataset.id === id
-          ? 'removal-btn p-3 rounded-2xl border-2 transition text-center bg-pink-300 border-pink-600'
-          : 'removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400';
-      });
+      syncSharedRemovalVisibility();
       updateSummary();
     }
 
@@ -1150,6 +1071,7 @@
         mainServiceCard.classList.remove('hidden');
         mainRemovalCard.classList.remove('hidden');
         indContainer.classList.add('hidden');
+        syncSharedRemovalVisibility();
       }
       state.selectedStartHour = null;
       updateSummary();
@@ -1158,81 +1080,98 @@
     function renderIndividualGuestCards() {
       const container = document.getElementById('individualGuestsContainer');
       ensureGuestSelectionsLength(state.guestCount);
-      container.innerHTML = state.guestSelections.map((sel, idx) => `
-        <div id="guestCard-${idx}" class="glass-card rounded-3xl p-4 space-y-3">
-          <div class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-pink-300 border border-pink-500 text-xs flex items-center justify-center">${idx + 1}</span>
-            รายละเอียดคนที่ ${idx + 1} <span class="text-rose-700 text-xs">*</span>
-          </div>
 
-          <div id="guestServiceWrap-${idx}" class="space-y-1.5">
-            <div class="text-xs font-bold text-purple-900">เลือกบริการทำเล็บ:</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              ${SERVICE_OPTIONS.map(opt => {
-                const active = sel.serviceId === opt.id;
-                return `
-                  <button
-                    type="button"
-                    onclick="selectGuestService(${idx}, '${opt.id}')"
-                    class="p-2 rounded-2xl border-2 text-center transition ${active ? 'bg-pink-300 border-pink-600 text-purple-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}"
-                  >
-                    <div class="text-base">${opt.emoji}</div>
-                    <div class="text-[11px] font-bold">${opt.short}</div>
-                    <div class="text-[10px]">${opt.price}฿ (${opt.duration}ชม.)</div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-            <div id="guestServiceErr-${idx}" class="hidden error-msg">
-              <i class="fa-solid fa-circle-exclamation"></i>
-              <span>กรุณาเลือกบริการของคนที่ ${idx + 1} ค่ะ</span>
-            </div>
-          </div>
+      container.innerHTML = state.guestSelections.map((sel, idx) => {
+        const svc = SERVICE_OPTIONS.find(o => o.id === sel.serviceId);
+        const showHand = svc ? svc.hasHand : true;
+        const showFoot = svc ? svc.hasFoot : false;
 
-          <div id="guestRemovalWrap-${idx}" class="space-y-1.5">
-            <div class="text-xs font-bold text-purple-900">เลือกค่าถอดเล็บ:</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              ${REMOVAL_OPTIONS.map(opt => {
-                const active = sel.removalId === opt.id;
-                return `
-                  <button
-                    type="button"
-                    onclick="selectGuestRemoval(${idx}, '${opt.id}')"
-                    class="p-2 rounded-2xl border-2 text-center transition ${active ? 'bg-pastelMint border-emerald-600 text-emerald-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}"
-                  >
-                    <div class="text-base">${opt.emoji}</div>
-                    <div class="text-[11px] font-bold">${opt.short}</div>
-                    <div class="text-[10px]">${opt.price === 0 ? '0฿' : '+' + opt.price + '฿'}</div>
-                  </button>
-                `;
-              }).join('')}
+        return `
+          <div id="guestCard-${idx}" class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="font-cute text-base font-bold text-pastelText flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pink-300 border border-pink-500 text-xs flex items-center justify-center">${idx + 1}</span>
+              รายละเอียดคนที่ ${idx + 1} <span class="text-rose-700 text-xs">*</span>
             </div>
-            <div id="guestRemovalErr-${idx}" class="hidden error-msg">
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-purple-900">เลือกบริการทำเล็บ:</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${SERVICE_OPTIONS.map(opt => {
+                  const active = sel.serviceId === opt.id;
+                  return `
+                    <button type="button" onclick="selectGuestService(${idx}, '${opt.id}')" class="p-2 rounded-2xl border-2 text-center transition ${active ? 'bg-pink-300 border-pink-600 text-purple-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}">
+                      <div class="text-base">${opt.emoji}</div>
+                      <div class="text-[11px] font-bold">${opt.short}</div>
+                      <div class="text-[10px]">${opt.price}฿ (${formatDurationMinutes(opt.minutes)})</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${svc && showHand ? `
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-purple-900">💅🏻 ถอดเล็บมือ:</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${REMOVAL_OPTIONS.map(opt => {
+                    const active = sel.handRemovalId === opt.id;
+                    return `
+                      <button type="button" onclick="selectGuestRemoval(${idx}, 'hand', '${opt.id}')" class="p-2 rounded-2xl border-2 text-center transition ${active ? 'bg-pastelMint border-emerald-600 text-emerald-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}">
+                        <div class="text-[11px] font-bold">${opt.short}</div>
+                        <div class="text-[10px]">${opt.price === 0 ? '0฿' : '+' + opt.price + '฿'} • +${opt.minutes}น.</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${svc && showFoot ? `
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-purple-900">🦶🏻 ถอดเล็บเท้า:</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${REMOVAL_OPTIONS.map(opt => {
+                    const active = sel.footRemovalId === opt.id;
+                    return `
+                      <button type="button" onclick="selectGuestRemoval(${idx}, 'foot', '${opt.id}')" class="p-2 rounded-2xl border-2 text-center transition ${active ? 'bg-pastelMint border-emerald-600 text-emerald-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}">
+                        <div class="text-[11px] font-bold">${opt.short}</div>
+                        <div class="text-[10px]">${opt.price === 0 ? '0฿' : '+' + opt.price + '฿'} • +${opt.minutes}น.</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div id="guestErr-${idx}" class="hidden error-msg">
               <i class="fa-solid fa-circle-exclamation"></i>
-              <span>กรุณาเลือกค่าถอดเล็บของคนที่ ${idx + 1} ค่ะ</span>
+              <span>กรุณาเลือกบริการและตัวเลือกถอดเล็บของคนที่ ${idx + 1} ให้ครบค่ะ</span>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function selectGuestService(idx, serviceId) {
+      const svc = SERVICE_OPTIONS.find(o => o.id === serviceId);
       state.guestSelections[idx].serviceId = serviceId;
+      if (!svc.hasHand) state.guestSelections[idx].handRemovalId = null;
+      if (!svc.hasFoot) state.guestSelections[idx].footRemovalId = null;
       state.selectedStartHour = null;
       renderIndividualGuestCards();
       updateSummary();
     }
 
-    function selectGuestRemoval(idx, removalId) {
-      state.guestSelections[idx].removalId = removalId;
+    function selectGuestRemoval(idx, target, removalId) {
+      if (target === 'hand') state.guestSelections[idx].handRemovalId = removalId;
+      else state.guestSelections[idx].footRemovalId = removalId;
       renderIndividualGuestCards();
       updateSummary();
     }
 
     function changeGuestCount(delta) {
       const next = state.guestCount + delta;
-      if (next < 1 || next > 10) return;
-      setGuestCount(next);
+      if (next >= 1 && next <= 10) setGuestCount(next);
     }
 
     function setGuestCount(count) {
@@ -1273,40 +1212,68 @@
 
     function computeOrderTotals() {
       const totalDeposit = state.depositPerPerson * state.guestCount;
+
       if (state.guestCount >= 2 && state.partyMatch === 'different') {
         ensureGuestSelectionsLength(state.guestCount);
         let total = 0;
-        let duration = 0;
+        let durationMinutes = 0;
         const breakdown = [];
+
         state.guestSelections.forEach((sel, idx) => {
           const s = SERVICE_OPTIONS.find(o => o.id === sel.serviceId);
-          const r = REMOVAL_OPTIONS.find(o => o.id === sel.removalId);
-          if (s) {
-            total += s.price;
-            duration += s.duration;
+          const hr = REMOVAL_OPTIONS.find(o => o.id === sel.handRemovalId);
+          const fr = REMOVAL_OPTIONS.find(o => o.id === sel.footRemovalId);
+          const parts = [];
+
+          if (s) { total += s.price; durationMinutes += s.minutes; parts.push(s.short); }
+          if (s && s.hasHand && hr) {
+            total += hr.price; durationMinutes += hr.minutes;
+            if (hr.id !== 'none') parts.push(`${hr.short}มือ`);
           }
-          if (r) total += r.price;
-          breakdown.push(`คนที่ ${idx + 1}: ${s ? s.short : 'ยังไม่เลือก'} + ${r ? r.short : 'ยังไม่เลือก'}`);
+          if (s && s.hasFoot && fr) {
+            total += fr.price; durationMinutes += fr.minutes;
+            if (fr.id !== 'none') parts.push(`${fr.short}เท้า`);
+          }
+          breakdown.push(`คนที่ ${idx + 1}: ${parts.length ? parts.join(' + ') : 'ยังไม่ครบ'}`);
         });
-        return { total, totalDeposit, remain: Math.max(0, total - totalDeposit), durationHours: duration, breakdown };
+
+        return { total, totalDeposit, remain: Math.max(0, total - totalDeposit), durationMinutes, breakdown };
       }
 
-      const total = (state.servicePrice + state.removalPrice) * state.guestCount;
-      const durationHours = state.durationHours * (state.guestCount >= 2 ? state.guestCount : 1);
+      const s = SERVICE_OPTIONS.find(o => o.id === state.serviceId);
+      const hr = REMOVAL_OPTIONS.find(o => o.id === state.handRemovalId);
+      const fr = REMOVAL_OPTIONS.find(o => o.id === state.footRemovalId);
+
+      const perPersonPrice = (s ? s.price : 0)
+        + (s && s.hasHand && hr ? hr.price : 0)
+        + (s && s.hasFoot && fr ? fr.price : 0);
+
+      const perPersonMinutes = (s ? s.minutes : 0)
+        + (s && s.hasHand && hr ? hr.minutes : 0)
+        + (s && s.hasFoot && fr ? fr.minutes : 0);
+
+      const total = perPersonPrice * state.guestCount;
+      const durationMinutes = perPersonMinutes * state.guestCount;
+
+      const parts = [];
+      if (s) parts.push(s.short);
+      if (s && s.hasHand && hr && hr.id !== 'none') parts.push(`${hr.short}มือ`);
+      if (s && s.hasFoot && fr && fr.id !== 'none') parts.push(`${fr.short}เท้า`);
+
       const breakdown = [];
       for (let i = 0; i < state.guestCount; i++) {
-        const s = SERVICE_OPTIONS.find(o => o.id === state.serviceId);
-        const r = REMOVAL_OPTIONS.find(o => o.id === state.removalId);
-        breakdown.push(`คนที่ ${i + 1}: ${s ? s.short : '-'} + ${r ? r.short : '-'}`);
+        breakdown.push(`คนที่ ${i + 1}: ${parts.length ? parts.join(' + ') : '-'}`);
       }
-      return { total, totalDeposit, remain: Math.max(0, total - totalDeposit), durationHours, breakdown };
+
+      return { total, totalDeposit, remain: Math.max(0, total - totalDeposit), durationMinutes, breakdown };
     }
 
     function updateSummary() {
-      const { total, totalDeposit, remain, durationHours } = computeOrderTotals();
+      const { total, totalDeposit, remain, durationMinutes } = computeOrderTotals();
+      const durText = formatDurationMinutes(durationMinutes);
       document.getElementById('summaryGuests').textContent = `${state.guestCount} คน`;
-      document.getElementById('summaryDuration').textContent = durationHours > 0 ? `${durationHours} ชม.` : '-';
-      document.getElementById('slotDurationBadge').textContent = `(ใช้เวลา ${durationHours || 2} ชม.)`;
+      document.getElementById('summaryDuration').textContent = durText;
+      document.getElementById('slotDurationBadge').textContent = `(ใช้เวลา ${durationMinutes > 0 ? durText : '1 ชม. 30 นาที'})`;
       document.getElementById('summaryTotal').textContent = `${total} บาท`;
       document.getElementById('summaryDepositLabel').textContent = `ยอดมัดจำ (100฿ × ${state.guestCount} คน)`;
       document.getElementById('summaryDeposit').textContent = `${totalDeposit} บาท`;
@@ -1328,23 +1295,31 @@
       if (state.guestCount >= 2 && state.partyMatch === 'different') {
         ensureGuestSelectionsLength(state.guestCount);
         state.guestSelections.forEach((sel, idx) => {
-          if (!sel.serviceId) {
-            showFieldError(`guestCard-${idx}`, `guestServiceErr-${idx}`);
+          const svc = SERVICE_OPTIONS.find(o => o.id === sel.serviceId);
+          const missingHand = svc && svc.hasHand && !sel.handRemovalId;
+          const missingFoot = svc && svc.hasFoot && !sel.footRemovalId;
+          if (!svc || missingHand || missingFoot) {
+            showFieldError(`guestCard-${idx}`, `guestErr-${idx}`);
             firstErrorEl = firstErrorEl || document.getElementById(`guestCard-${idx}`);
-          }
-          if (!sel.removalId) {
-            showFieldError(`guestCard-${idx}`, `guestRemovalErr-${idx}`);
-            firstErrorEl = firstErrorEl || document.getElementById(`guestCard-${idx}`);
+          } else {
+            clearFieldError(`guestCard-${idx}`, `guestErr-${idx}`);
           }
         });
       } else if (!(state.guestCount >= 2 && !state.partyMatch)) {
-        if (!state.serviceId) {
+        const svc = SERVICE_OPTIONS.find(o => o.id === state.serviceId);
+        if (!svc) {
           showFieldError('mainServiceCard', 'mainServiceError');
           firstErrorEl = firstErrorEl || document.getElementById('mainServiceCard');
-        }
-        if (!state.removalId) {
-          showFieldError('mainRemovalCard', 'mainRemovalError');
-          firstErrorEl = firstErrorEl || document.getElementById('mainRemovalCard');
+        } else {
+          const missingHand = svc.hasHand && !state.handRemovalId;
+          const missingFoot = svc.hasFoot && !state.footRemovalId;
+          if (missingHand || missingFoot) {
+            const msg = svc.hasFoot
+              ? 'กรุณาเลือกตัวเลือกถอดเล็บมือและถอดเล็บเท้าให้ครบค่ะ'
+              : 'กรุณาเลือกตัวเลือกถอดเล็บมือค่ะ';
+            showFieldError('mainRemovalCard', 'mainRemovalError', msg);
+            firstErrorEl = firstErrorEl || document.getElementById('mainRemovalCard');
+          }
         }
       }
 
@@ -1353,7 +1328,6 @@
         scrollToElement(firstErrorEl);
         return;
       }
-
       goToStep(2);
     }
 
@@ -1363,11 +1337,7 @@
       grid.innerHTML = datesList.map(d => {
         const active = d.key === state.selectedDate.key;
         return `
-          <button
-            type="button"
-            onclick="selectDate('${d.key}')"
-            class="shrink-0 w-16 py-2.5 rounded-2xl border-2 text-center transition ${active ? 'bg-pink-300 border-pink-600 text-purple-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}"
-          >
+          <button type="button" onclick="selectDate('${d.key}')" class="shrink-0 w-16 py-2.5 rounded-2xl border-2 text-center transition ${active ? 'bg-pink-300 border-pink-600 text-purple-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}">
             <div class="text-[10px] font-bold">${d.shortLabel}</div>
             <div class="font-cute text-lg font-bold leading-tight">${d.dayNum}</div>
             <div class="text-[10px]">${d.monthLabel}</div>
@@ -1383,10 +1353,11 @@
       renderTimeSlots();
     }
 
-    function getSlotAvailability(dateKey, startHour, durationHours) {
+    function getSlotAvailability(dateKey, startHour, durationMinutes) {
+      const durationHours = durationMinutes / 60;
       const endHour = startHour + durationHours;
       if (endHour > CLOSE_HOUR) {
-        return { available: false, reason: 'เวลาไม่พอ (เกิน 22:00)' };
+        return { available: false, reason: 'เวลาไม่พอ (เกิน 23:00)' };
       }
       const conflict = state.bookings.find(b =>
         b.dateKey === dateKey && startHour < b.endHour && endHour > b.startHour
@@ -1399,10 +1370,12 @@
 
     function renderTimeSlots() {
       const grid = document.getElementById('timeSlotGrid');
-      const dur = computeOrderTotals().durationHours || 2;
+      const durMins = computeOrderTotals().durationMinutes || 90;
+      const durHours = durMins / 60;
+
       grid.innerHTML = ALL_START_HOURS.map(h => {
-        const status = getSlotAvailability(state.selectedDate.key, h, dur);
-        const endH = h + dur;
+        const status = getSlotAvailability(state.selectedDate.key, h, durMins);
+        const endH = h + durHours;
         const selected = state.selectedStartHour === h && status.available;
 
         if (!status.available) {
@@ -1415,11 +1388,7 @@
         }
 
         return `
-          <button
-            type="button"
-            onclick="selectTimeSlot(${h})"
-            class="p-2.5 rounded-2xl border-2 text-center transition active:scale-95 ${selected ? 'bg-pink-300 border-pink-600 text-purple-950 shadow-sm' : 'bg-pastelMint border-emerald-500 text-emerald-950 hover:bg-emerald-200'}"
-          >
+          <button type="button" onclick="selectTimeSlot(${h})" class="p-2.5 rounded-2xl border-2 text-center transition active:scale-95 ${selected ? 'bg-pink-300 border-pink-600 text-purple-950 shadow-sm' : 'bg-pastelMint border-emerald-500 text-emerald-950 hover:bg-emerald-200'}">
             <div class="font-cute text-sm font-bold">${formatHour(h)} - ${formatHour(endH)}</div>
             <div class="text-[10px] font-bold">${selected ? 'เลือกเวลานี้ ✓' : 'ว่าง (กดเลือก)'}</div>
           </button>
@@ -1438,18 +1407,9 @@
       const phone = document.getElementById('custPhoneInput').value.trim();
       let firstErrorEl = null;
 
-      if (state.selectedStartHour === null) {
-        showFieldError('timeSlotCard', 'timeSlotError');
-        firstErrorEl = firstErrorEl || document.getElementById('timeSlotCard');
-      }
-      if (!name) {
-        showFieldError('custNameWrap', 'custNameError');
-        firstErrorEl = firstErrorEl || document.getElementById('custNameWrap');
-      }
-      if (phone.length < 9) {
-        showFieldError('custPhoneWrap', 'custPhoneError');
-        firstErrorEl = firstErrorEl || document.getElementById('custPhoneWrap');
-      }
+      if (state.selectedStartHour === null) { showFieldError('timeSlotCard', 'timeSlotError'); firstErrorEl = firstErrorEl || document.getElementById('timeSlotCard'); }
+      if (!name) { showFieldError('custNameWrap', 'custNameError'); firstErrorEl = firstErrorEl || document.getElementById('custNameWrap'); }
+      if (phone.length < 9) { showFieldError('custPhoneWrap', 'custPhoneError'); firstErrorEl = firstErrorEl || document.getElementById('custPhoneWrap'); }
 
       if (firstErrorEl) {
         showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนนะคะ');
@@ -1473,7 +1433,7 @@
       goToStep(3);
     }
 
-    // ==================== STEP 3: TIMER, SLIP & REF UPLOAD ====================
+    // ==================== STEP 3 & 4 ====================
     function startCountdown() {
       clearInterval(state.timerInterval);
       state.timeLeft = 300;
@@ -1542,9 +1502,9 @@
         overlay.classList.add('hidden');
         clearInterval(state.timerInterval);
 
-        const { totalDeposit, remain, durationHours, breakdown } = computeOrderTotals();
+        const { totalDeposit, remain, durationMinutes, breakdown } = computeOrderTotals();
         const startHour = state.selectedStartHour;
-        const endHour = startHour + durationHours;
+        const endHour = startHour + durationMinutes / 60;
         const newId = 'TF' + (101 + state.bookings.length);
 
         const newBooking = {
@@ -1553,13 +1513,9 @@
           phone: state.custPhone,
           guestCount: state.guestCount,
           depositPaid: totalDeposit,
-          service: state.guestCount >= 2 && state.partyMatch === 'different'
-            ? `ระบุแยก ${state.guestCount} คน`
-            : state.serviceName,
-          durationHours,
-          removal: state.guestCount >= 2 && state.partyMatch === 'different'
-            ? 'ดูรายละเอียดแยกคน'
-            : state.removalName,
+          service: state.guestCount >= 2 && state.partyMatch === 'different' ? `ระบุแยก ${state.guestCount} คน` : state.serviceName,
+          durationMinutes,
+          removal: state.guestCount >= 2 && state.partyMatch === 'different' ? 'ดูรายละเอียดแยกคน' : breakdown[0],
           breakdown,
           refCount: state.refFiles.length,
           dateKey: state.selectedDate.key,
@@ -1571,14 +1527,13 @@
         };
         state.bookings.unshift(newBooking);
 
-        // Populate Receipt
         document.getElementById('receiptCode').textContent = `#${newId}`;
         document.getElementById('recName').textContent = newBooking.name;
         document.getElementById('recPhone').textContent = newBooking.phone;
         document.getElementById('recGuests').textContent = `${newBooking.guestCount} คน`;
         document.getElementById('recServiceList').innerHTML = breakdown.map(line => `<div>• ${line}</div>`).join('');
         document.getElementById('recDateTime').textContent = `${newBooking.dateLabel} ${formatHour(startHour)}-${formatHour(endHour)} น.`;
-        document.getElementById('recDuration').textContent = `${newBooking.durationHours} ชม.`;
+        document.getElementById('recDuration').textContent = formatDurationMinutes(durationMinutes);
         document.getElementById('recRefStatus').textContent = newBooking.refCount > 0 ? `แนบแล้ว ${newBooking.refCount} รูป ✨` : 'ไม่ได้แนบรูปเรฟ';
 
         const recRefGrid = document.getElementById('recRefPreviewGrid');
@@ -1604,28 +1559,20 @@
     }
 
     function resetBooking() {
-      state.serviceId = null;
-      state.serviceName = '';
-      state.servicePrice = 0;
-      state.durationHours = 0;
-      state.removalId = null;
-      state.removalName = '';
-      state.removalPrice = 0;
-      state.guestCount = 1;
-      state.partyMatch = null;
-      state.guestSelections = [];
-      state.selectedStartHour = null;
-      state.slipFileName = '';
-      state.refFiles = [];
+      state.serviceId = null; state.serviceName = ''; state.servicePrice = 0; state.serviceMinutes = 0;
+      state.handRemovalId = null; state.handRemovalPrice = 0; state.handRemovalMinutes = 0;
+      state.footRemovalId = null; state.footRemovalPrice = 0; state.footRemovalMinutes = 0;
+      state.guestCount = 1; state.partyMatch = null; state.guestSelections = [];
+      state.selectedStartHour = null; state.slipFileName = ''; state.refFiles = [];
       document.getElementById('custNameInput').value = '';
       document.getElementById('custPhoneInput').value = '';
       document.querySelectorAll('.service-btn').forEach(b => b.className = 'service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400');
-      document.querySelectorAll('.removal-btn').forEach(b => b.className = 'removal-btn p-3 rounded-2xl border-2 transition text-center bg-sky-200/80 border-sky-400');
+      syncSharedRemovalVisibility();
       setGuestCount(1);
       goToStep(1);
     }
 
-    // ==================== ADMIN LOGIN & DASHBOARD ====================
+    // ==================== ADMIN ====================
     function adminLogin() {
       const now = Date.now();
       const errBox = document.getElementById('adminLoginError');
@@ -1642,8 +1589,7 @@
       const pass = document.getElementById('adminPassInput').value;
 
       if (user === 'admin' && pass === '1234') {
-        state.adminLoggedIn = true;
-        state.adminFailedAttempts = 0;
+        state.adminLoggedIn = true; state.adminFailedAttempts = 0;
         errBox.classList.add('hidden');
         document.getElementById('adminLoginCard').classList.add('hidden');
         document.getElementById('adminDashboardContent').classList.remove('hidden');
@@ -1672,12 +1618,8 @@
     function populateAdminSelects() {
       const dateSel = document.getElementById('adminBlockDate');
       const startSel = document.getElementById('adminBlockStart');
-      if (dateSel.options.length === 0) {
-        dateSel.innerHTML = datesList.map(d => `<option value="${d.key}">${d.label}</option>`).join('');
-      }
-      if (startSel.options.length === 0) {
-        startSel.innerHTML = ALL_START_HOURS.map(h => `<option value="${h}">เริ่ม ${formatHour(h)} น.</option>`).join('');
-      }
+      if (dateSel.options.length === 0) dateSel.innerHTML = datesList.map(d => `<option value="${d.key}">${d.label}</option>`).join('');
+      if (startSel.options.length === 0) startSel.innerHTML = ALL_START_HOURS.map(h => `<option value="${h}">เริ่ม ${formatHour(h)} น.</option>`).join('');
     }
 
     function adminAddBlock() {
@@ -1694,7 +1636,7 @@
         guestCount: 0,
         depositPaid: 0,
         service: reason,
-        durationHours,
+        durationMinutes: durationHours * 60,
         removal: '',
         breakdown: [reason],
         refCount: 0,
@@ -1747,17 +1689,11 @@
             </span>
           </div>
           <div class="text-xs text-purple-900 space-y-0.5">
-            <div><i class="fa-regular fa-calendar mr-1.5 text-pink-700"></i>${b.dateLabel} เวลา <strong>${formatHour(b.startHour)} - ${formatHour(b.endHour)} น.</strong> (${b.durationHours} ชม.)</div>
+            <div><i class="fa-regular fa-calendar mr-1.5 text-pink-700"></i>${b.dateLabel} เวลา <strong>${formatHour(b.startHour)} - ${formatHour(b.endHour)} น.</strong> (${formatDurationMinutes(b.durationMinutes)})</div>
             ${!b.isBlockedByAdmin ? `
               <div><i class="fa-solid fa-users mr-1.5 text-sky-700"></i>จำนวน <strong>${b.guestCount} คน</strong> • คงเหลือ: <strong>${b.remain}฿</strong></div>
               <div class="bg-sky-200/80 border border-sky-400 rounded-xl px-2.5 py-1.5 mt-1 text-[11px]">
-                ${(b.breakdown && b.breakdown.length ? b.breakdown : [b.service + ' • ' + b.removal]).map(line => `<div>• ${line}</div>`).join('')}
-              </div>
-              <div class="pt-1 flex items-center gap-2 text-[11px] font-bold">
-                <span class="px-2 py-0.5 rounded-lg bg-emerald-200 border border-emerald-500 text-emerald-950">สลิป: แนบแล้ว ✓</span>
-                <span class="px-2 py-0.5 rounded-lg ${b.refCount > 0 ? 'bg-pink-300 border-pink-500 text-purple-950' : 'bg-purple-300 border-purple-400 text-purple-900'} border">
-                  เรฟลายเล็บ: ${b.refCount > 0 ? `${b.refCount} รูป` : 'ไม่มี'}
-                </span>
+                ${(b.breakdown && b.breakdown.length ? b.breakdown : [b.service]).map(line => `<div>• ${line}</div>`).join('')}
               </div>
             ` : `<div><i class="fa-solid fa-circle-info mr-1.5 text-purple-700"></i>${b.service}</div>`}
           </div>
@@ -1770,7 +1706,6 @@
       `).join('');
     }
 
-    // Init
     updateSummary();
   </script>
 </body>
