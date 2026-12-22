@@ -335,7 +335,10 @@
           <i class="fa-solid fa-arrow-left"></i> กลับไปแก้บริการ
         </button>
         <div class="glass-card rounded-3xl p-4 space-y-3">
-          <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2"><i class="fa-regular fa-calendar-days text-pink-700"></i> เลือกวันที่ต้องการจอง</h2>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="font-cute text-base font-bold text-pastelText flex items-center gap-2"><i class="fa-regular fa-calendar-days text-pink-700"></i> เลือกวันที่ต้องการจอง</h2>
+            <span id="liveClockBadge" class="text-[11px] font-bold text-purple-950 bg-pastelMint border border-emerald-500 px-2.5 py-0.5 rounded-full">เวลาไทย --:-- น.</span>
+          </div>
           <div id="dateGrid" class="flex gap-2 overflow-x-auto pb-1"></div>
         </div>
         <div id="timeSlotCard" class="glass-card rounded-3xl p-4 space-y-3">
@@ -344,6 +347,10 @@
             <span class="text-[11px] font-bold text-purple-900 bg-sky-200 border border-sky-400 px-2 py-0.5 rounded-full">ช่าง 1 คน • 11:00-23:00 น.</span>
           </div>
           <p class="text-[11px] text-purple-900">ระบบคำนวณคิวชนกันให้อัตโนมัติตามเวลาทำจริง (รวมเวลาถอดเจล +15 นาที และถอด PVC +30 นาที)</p>
+          <div id="pastDayNotice" class="hidden card-notice rounded-2xl p-3 text-xs font-bold text-rose-950 flex items-center justify-between gap-2">
+            <span><i class="fa-solid fa-circle-info mr-1"></i>รอบของวันนี้ผ่านไปแล้ว กรุณาเลือกวันถัดไปนะคะ</span>
+            <button type="button" onclick="jumpToNextAvailableDate()" class="shrink-0 px-3 py-1 rounded-xl bg-pink-400 border border-pink-700 text-purple-950 text-[11px]">ไปวันถัดไป</button>
+          </div>
           <div id="timeSlotError" class="hidden error-msg"><i class="fa-solid fa-circle-exclamation"></i><span>กรุณาเลือกช่วงเวลาที่ว่างค่ะ</span></div>
           <div id="timeSlotGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
@@ -467,6 +474,8 @@
     const API_BOOKINGS_URL = '/api/bookings';
     const STORAGE_BOOKINGS = 'thatsfab_bookings_v1';
     const STORAGE_REFS = 'thatsfab_used_refs_v1';
+    const TIME_ZONE = 'Asia/Bangkok';
+    const SLOT_BUFFER_HOURS = 0; // ปรับเป็น 0.5 ได้ถ้าอยากกันเผื่อเดินทาง 30 นาที
     const OPEN_HOUR = 11;
     const CLOSE_HOUR = 23;
     const ALL_START_HOURS = [];
@@ -483,21 +492,58 @@
       { id: 'pvc', name: 'ถอดเล็บ PVC', short: 'ถอด PVC', price: 100, minutes: 30, emoji: '🫧' }
     ];
 
+    function getBangkokNowParts() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      const hour = Number(map.hour === '24' ? '00' : map.hour);
+      const minute = Number(map.minute);
+      return {
+        dateKey: `${map.year}-${map.month}-${map.day}`,
+        currentHour: hour + minute / 60,
+        timeText: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+      };
+    }
+
+    function addDaysToDateKey(dateKey, daysToAdd) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const utcDate = new Date(Date.UTC(y, m - 1, d + daysToAdd));
+      return utcDate.toISOString().slice(0, 10);
+    }
+
     function buildDatesList() {
       const days = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
       const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const { dateKey: todayKey } = getBangkokNowParts();
       const list = [];
-      const base = new Date();
       for (let i = 0; i < 14; i++) {
-        const d = new Date(base);
-        d.setDate(base.getDate() + i);
-        const key = d.toISOString().slice(0, 10);
-        const label = i === 0 ? `วันนี้ (${d.getDate()} ${months[d.getMonth()]})` : `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
-        list.push({ key, label, shortLabel: i === 0 ? 'วันนี้' : days[d.getDay()], dayNum: d.getDate(), monthLabel: months[d.getMonth()] });
+        const key = addDaysToDateKey(todayKey, i);
+        const [y, m, d] = key.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const dayNum = dt.getUTCDate();
+        const monthIdx = dt.getUTCMonth();
+        const dayIdx = dt.getUTCDay();
+        const label = i === 0 ? `วันนี้ (${dayNum} ${months[monthIdx]})` : `${days[dayIdx]} ${dayNum} ${months[monthIdx]}`;
+        list.push({ key, label, shortLabel: i === 0 ? 'วันนี้' : days[dayIdx], dayNum, monthLabel: months[monthIdx] });
       }
       return list;
     }
-    const datesList = buildDatesList();
+
+    let datesList = buildDatesList();
+
+    function isSlotInPast(dateKey, startHour) {
+      const { dateKey: todayKey, currentHour } = getBangkokNowParts();
+      if (dateKey < todayKey) return true;
+      if (dateKey > todayKey) return false;
+      return startHour <= currentHour + SLOT_BUFFER_HOURS;
+    }
 
     function normalizeBookingRecord(row) {
       if (!row || typeof row !== 'object') return null;
@@ -647,12 +693,30 @@
         }
       });
       if (step === 2) {
+        refreshRealtimeDatesIfNeeded();
         renderDateGrid();
         renderTimeSlots();
         state.bookings = await fetchBookingsFromApi();
         renderTimeSlots();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshRealtimeDatesIfNeeded() {
+      const latestDates = buildDatesList();
+      const prevSelectedKey = state.selectedDate?.key;
+      datesList = latestDates;
+      const match = latestDates.find(d => d.key === prevSelectedKey);
+      if (match) {
+        state.selectedDate = match;
+      } else {
+        state.selectedDate = latestDates[0];
+        state.selectedStartHour = null;
+      }
+      const clockBadge = document.getElementById('liveClockBadge');
+      if (clockBadge) {
+        clockBadge.textContent = `เวลาไทย ${getBangkokNowParts().timeText} น.`;
+      }
     }
 
     function ensureGuestSelectionsLength(count) {
@@ -831,12 +895,28 @@
     }
 
     function renderDateGrid() {
-      document.getElementById('dateGrid').innerHTML = datesList.map(d => `<button type="button" onclick="selectDate('${d.key}')" class="shrink-0 w-16 py-2.5 rounded-2xl border-2 text-center transition ${d.key === state.selectedDate.key ? 'bg-pink-300 border-pink-600 text-purple-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}"><div class="text-[10px] font-bold">${d.shortLabel}</div><div class="font-cute text-lg font-bold leading-tight">${d.dayNum}</div><div class="text-[10px]">${d.monthLabel}</div></button>`).join('');
+      const { dateKey: todayKey } = getBangkokNowParts();
+      document.getElementById('dateGrid').innerHTML = datesList.map(d => {
+        const isPastDay = d.key < todayKey;
+        const selected = d.key === state.selectedDate.key;
+        return `<button type="button" onclick="selectDate('${d.key}')" class="shrink-0 w-16 py-2.5 rounded-2xl border-2 text-center transition ${selected ? 'bg-pink-300 border-pink-600 text-purple-950' : (isPastDay ? 'bg-purple-200/70 border-purple-400 text-purple-600' : 'bg-sky-200/80 border-sky-400 text-purple-900')}"><div class="text-[10px] font-bold">${d.shortLabel}</div><div class="font-cute text-lg font-bold leading-tight">${d.dayNum}</div><div class="text-[10px]">${d.monthLabel}</div></button>`;
+      }).join('');
     }
-    function selectDate(key) { state.selectedDate = datesList.find(d => d.key === key) || datesList[0]; state.selectedStartHour = null; renderDateGrid(); renderTimeSlots(); }
+    function selectDate(key) {
+      state.selectedDate = datesList.find(d => d.key === key) || datesList[0];
+      state.selectedStartHour = null;
+      clearFieldError('timeSlotCard', 'timeSlotError');
+      renderDateGrid();
+      renderTimeSlots();
+    }
+    function jumpToNextAvailableDate() {
+      const next = datesList[1] || datesList[0];
+      selectDate(next.key);
+    }
 
     function getSlotAvailability(dateKey, startHour, durationMinutes) {
       const endHour = startHour + durationMinutes / 60;
+      if (isSlotInPast(dateKey, startHour)) return { available: false, reason: 'เลยเวลาแล้ว' };
       if (endHour > CLOSE_HOUR) return { available: false, reason: 'เวลาไม่พอ (เกิน 23:00)' };
       const conflict = state.bookings.find(b => b.status !== 'ยกเลิก' && b.dateKey === dateKey && startHour < Number(b.endHour) && endHour > Number(b.startHour));
       if (conflict) return { available: false, reason: conflict.isBlockedByAdmin ? 'แอดมินปิดคิว' : `ติดคิว (${formatHour(conflict.startHour)}-${formatHour(conflict.endHour)})` };
@@ -844,15 +924,26 @@
     }
 
     function renderTimeSlots() {
+      refreshRealtimeDatesIfNeeded();
       const grid = document.getElementById('timeSlotGrid');
       const durMins = computeOrderTotals().durationMinutes || 90;
       const durHours = durMins / 60;
+      const { dateKey: todayKey } = getBangkokNowParts();
+
+      if (state.selectedStartHour !== null && !getSlotAvailability(state.selectedDate.key, state.selectedStartHour, durMins).available) {
+        state.selectedStartHour = null;
+      }
+
+      let availableCount = 0;
       grid.innerHTML = ALL_START_HOURS.map(h => {
         const status = getSlotAvailability(state.selectedDate.key, h, durMins);
         if (!status.available) return `<button type="button" disabled class="p-2.5 rounded-2xl border-2 border-purple-400 bg-purple-300/60 text-purple-700 text-center opacity-75 cursor-not-allowed"><div class="font-cute text-sm font-bold line-through">${formatHour(h)}</div><div class="text-[10px] font-bold text-rose-900">${status.reason}</div></button>`;
+        availableCount += 1;
         const selected = state.selectedStartHour === h;
         return `<button type="button" onclick="selectTimeSlot(${h})" class="p-2.5 rounded-2xl border-2 text-center transition active:scale-95 ${selected ? 'bg-pink-300 border-pink-600 text-purple-950 shadow-sm' : 'bg-pastelMint border-emerald-500 text-emerald-950 hover:bg-emerald-200'}"><div class="font-cute text-sm font-bold">${formatHour(h)} - ${formatHour(h + durHours)}</div><div class="text-[10px] font-bold">${selected ? 'เลือกเวลานี้ ✓' : 'ว่าง (กดเลือก)'}</div></button>`;
       }).join('');
+
+      document.getElementById('pastDayNotice')?.classList.toggle('hidden', !(state.selectedDate.key <= todayKey && availableCount === 0));
     }
     function selectTimeSlot(hour) { state.selectedStartHour = hour; clearFieldError('timeSlotCard', 'timeSlotError'); renderTimeSlots(); }
 
@@ -871,7 +962,7 @@
       if (!slotStatus.available) {
         state.selectedStartHour = null;
         renderTimeSlots();
-        showFieldError('timeSlotCard', 'timeSlotError', 'ช่วงเวลานี้เพิ่งถูกจองหรือปิดคิวไปแล้ว กรุณาเลือกเวลาใหม่ค่ะ');
+        showFieldError('timeSlotCard', 'timeSlotError', slotStatus.reason === 'เลยเวลาแล้ว' ? 'รอบเวลานี้ผ่านไปแล้วตามเวลาจริง กรุณาเลือกเวลาใหม่ค่ะ' : 'ช่วงเวลานี้เพิ่งถูกจองหรือปิดคิวไปแล้ว กรุณาเลือกเวลาใหม่ค่ะ');
         scrollToElement(document.getElementById('timeSlotCard'));
         return;
       }
@@ -1021,7 +1112,27 @@
     }
 
     updateSummary();
-    fetchBookingsFromApi().then(list => { state.bookings = list; });
+    refreshRealtimeDatesIfNeeded();
+    fetchBookingsFromApi().then(list => {
+      state.bookings = list;
+      if (!document.getElementById('step2').classList.contains('hidden')) renderTimeSlots();
+    });
+    setInterval(() => {
+      refreshRealtimeDatesIfNeeded();
+      if (!document.getElementById('step2').classList.contains('hidden')) {
+        renderDateGrid();
+        renderTimeSlots();
+      }
+    }, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refreshRealtimeDatesIfNeeded();
+        if (!document.getElementById('step2').classList.contains('hidden')) {
+          renderDateGrid();
+          renderTimeSlots();
+        }
+      }
+    });
   </script>
 </body>
 </html>
