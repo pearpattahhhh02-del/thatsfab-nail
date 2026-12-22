@@ -3,20 +3,23 @@ export default async function handler(req, res) {
     return res.status(405).json({ ok: false, message: "Method not allowed" });
   }
 
+  const { imageBase64, amount } = req.body || {};
+  const apiKey = process.env.EASYSLIP_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({ ok: false, message: "Missing EASYSLIP_API_KEY" });
+  }
+
+  if (!imageBase64 || typeof imageBase64 !== "string") {
+    return res.status(400).json({ ok: false, message: "Missing slip image" });
+  }
+
+  const cleanedBase64 = imageBase64.replace(/^data:image\/[^;]+;base64,/i, "").trim();
+  if (!cleanedBase64 || cleanedBase64.length < 100) {
+    return res.status(400).json({ ok: false, message: "Invalid image data" });
+  }
+
   try {
-    const { imageBase64, amount } = req.body || {};
-    const apiKey = process.env.EASYSLIP_API_KEY;
-
-    if (!apiKey) {
-      return res.status(500).json({ ok: false, message: "Missing EASYSLIP_API_KEY" });
-    }
-
-    if (!imageBase64) {
-      return res.status(400).json({ ok: false, message: "Missing slip image" });
-    }
-
-    const cleanBase64 = String(imageBase64).replace(/^data:image\/\w+;base64,/, "");
-
     const response = await fetch("https://developer.easyslip.com/api/v1/verify", {
       method: "POST",
       headers: {
@@ -24,40 +27,25 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        base64: cleanBase64,
+        image: cleanedBase64,
+        amount: Number(amount) || undefined,
       }),
     });
 
-    const data = await response.json();
-
-    if (!response.ok || data?.status !== 200) {
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result?.status !== 200) {
       return res.status(400).json({
         ok: false,
-        message: data?.message || "ตรวจสลิปไม่สำเร็จ",
-        raw: data,
-      });
-    }
-
-    const slipAmount = Number(data?.data?.amount?.amount ?? 0);
-    const expectedAmount = Number(amount ?? 0);
-
-    if (expectedAmount > 0 && slipAmount < expectedAmount) {
-      return res.status(400).json({
-        ok: false,
-        message: `ยอดโอนไม่ครบ (ตรวจพบ ${slipAmount}฿ ต้องโอน ${expectedAmount}฿)`,
+        message: result?.message || "invalid image",
       });
     }
 
     return res.status(200).json({
       ok: true,
-      amount: slipAmount,
-      transRef: data?.data?.transRef || "",
-      date: data?.data?.date || "",
+      amount: result?.data?.amount?.amount,
+      transRef: result?.data?.transRef,
     });
   } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      message: err?.message || "เกิดข้อผิดพลาดในการเชื่อมต่อ EasySlip",
-    });
+    return res.status(500).json({ ok: false, message: "Verify service error" });
   }
 }
