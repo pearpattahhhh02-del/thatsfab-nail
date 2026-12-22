@@ -3,6 +3,17 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ADMIN_USER = process.env.ADMIN_USER || 'ppattahhhh';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'jppj4everluv';
 
+function getBangkokDateKey() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
 function isAuthorizedAdmin(req) {
   const authHeader = String(req.headers.authorization || '').trim();
   let token = '';
@@ -27,10 +38,11 @@ function isAuthorizedAdmin(req) {
 function toDbRow(b = {}) {
   const startHour = Number(b.startHour ?? b.start_hour ?? 11);
   const endHour = Number(b.endHour ?? b.end_hour ?? startHour + 1.5);
+  const dateKey = String(b.dateKey || b.date_key || getBangkokDateKey());
   return {
     id: String(b.id || ('TF' + Date.now().toString().slice(-6))),
-    date_key: String(b.dateKey || b.date_key || new Date().toISOString().slice(0, 10)),
-    date_label: String(b.dateLabel || b.date_label || b.dateKey || ''),
+    date_key: dateKey,
+    date_label: String(b.dateLabel || b.date_label || dateKey),
     start_hour: startHour,
     end_hour: endHour,
     duration_minutes: Number(b.durationMinutes ?? b.duration_minutes ?? Math.max(0, Math.round((endHour - startHour) * 60))),
@@ -101,6 +113,11 @@ export default async function handler(req, res) {
   const isAdmin = isAuthorizedAdmin(req);
 
   if (req.method === 'GET') {
+    const requireAdmin = String(req.query?.admin || '').trim() === '1';
+    if (requireAdmin && !isAdmin) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
     const dateKey = String(req.query?.date || '').trim();
     const qs = new URLSearchParams({ order: 'date_key.asc,start_hour.asc' });
     if (dateKey) qs.set('date_key', `eq.${dateKey}`);
