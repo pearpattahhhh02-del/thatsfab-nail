@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thatsfab.nail - Admin Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: linear-gradient(135deg, #f7c6db 0%, #dcc6ff 38%, #bfe0ff 72%, #bff2dc 100%);
+      background-attachment: fixed;
+      color: #3b1e54;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(242, 210, 232, 0.92) 0%, rgba(214, 198, 252, 0.92) 100%);
+      border: 2px solid rgba(186, 130, 214, 0.65);
+      box-shadow: 0 8px 24px rgba(102, 51, 132, 0.14);
+      backdrop-filter: blur(8px);
+    }
+    .pastel-input {
+      background-color: #eef6ff;
+      border: 2px solid #b490e6;
+      color: #3b1e54;
+    }
+    .pastel-input:focus { outline: none; border-color: #d9468f; background-color: #ffffff; }
+    .btn-primary { background: linear-gradient(135deg, #f472b6 0%, #a855f7 100%); color: #2e1040; font-weight: 700; border: 2px solid #9333ea; }
+    .btn-mint { background: linear-gradient(135deg, #86efac 0%, #67e8f9 100%); color: #064e3b; font-weight: 700; border: 2px solid #10b981; }
+  </style>
+</head>
+<body class="pb-16">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-purple-950 border-2 border-pink-400 text-pink-100 text-sm font-bold shadow-xl"></div>
+
+  <div class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <header class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="font-bold text-lg text-purple-950"><i class="fa-solid fa-shield-halved text-pink-700 mr-1.5"></i>Thatsfab.nail Admin Studio</h1>
+        <p class="text-xs text-purple-900">โหมดแก้ไขคิวอิสระ • เพิ่มคิวข้ามวันเต็ม • โน้ตแอดมินส่วนตัว • เปลี่ยนรหัสผ่าน</p>
+      </div>
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-sky-200 border border-sky-500 text-xs font-bold text-sky-950">
+        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>หน้าจองลูกค้า
+      </a>
+    </header>
+
+    <!-- Login Card -->
+    <section id="loginSection" class="glass-card rounded-3xl p-5 max-w-md mx-auto space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 mx-auto rounded-full bg-purple-300 border-2 border-purple-500 flex items-center justify-center text-xl"><i class="fa-solid fa-lock"></i></div>
+        <h2 class="font-bold text-lg">เข้าสู่ระบบแอดมิน</h2>
+      </div>
+      <div class="space-y-2.5">
+        <input id="loginUser" type="text" placeholder="ชื่อผู้ใช้แอดมิน" class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium" />
+        <input id="loginPass" type="password" placeholder="รหัสผ่านแอดมิน" onkeydown="if(event.key==='Enter') doLogin()" class="pastel-input w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium" />
+        <p id="loginError" class="hidden text-xs font-bold text-rose-800"></p>
+      </div>
+      <button type="button" onclick="doLogin()" class="btn-primary w-full py-3 rounded-2xl text-sm">เข้าสู่ระบบ</button>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashSection" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openEditor(null)" class="btn-mint px-4 py-2 rounded-2xl text-xs"><i class="fa-solid fa-plus mr-1"></i>เพิ่มคิวใหม่ (อิสระ)</button>
+          <button type="button" onclick="togglePasswordBox()" class="px-3.5 py-2 rounded-2xl bg-purple-900 text-pink-100 text-xs font-bold"><i class="fa-solid fa-key mr-1"></i>เปลี่ยนรหัสผ่าน</button>
+          <button type="button" onclick="exportJson()" class="px-3.5 py-2 rounded-2xl bg-sky-200 border border-sky-500 text-sky-950 text-xs font-bold"><i class="fa-solid fa-file-export mr-1"></i>สำรอง JSON</button>
+          <label class="px-3.5 py-2 rounded-2xl bg-amber-200 border border-amber-500 text-amber-950 text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-file-import mr-1"></i>นำเข้า JSON
+            <input type="file" accept="application/json" class="hidden" onchange="importJson(event)" />
+          </label>
+        </div>
+        <button type="button" onclick="doLogout()" class="px-3.5 py-2 rounded-2xl bg-rose-200 border border-rose-500 text-rose-950 text-xs font-bold">ออกจากระบบ</button>
+      </div>
+
+      <!-- Password Box -->
+      <div id="passwordBox" class="hidden glass-card rounded-3xl p-4 space-y-2.5">
+        <h3 class="font-bold text-sm">ตั้งค่า / เปลี่ยนรหัสผ่านแอดมิน</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="pwUser" type="text" placeholder="ชื่อผู้ใช้ใหม่" class="pastel-input px-3 py-2 rounded-xl text-xs font-bold" />
+          <input id="pwCurrent" type="password" placeholder="รหัสปัจจุบัน" class="pastel-input px-3 py-2 rounded-xl text-xs font-bold" />
+          <input id="pwNext" type="password" placeholder="รหัสใหม่ (อย่างน้อย 4 ตัว)" class="pastel-input px-3 py-2 rounded-xl text-xs font-bold" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="savePassword()" class="btn-primary px-4 py-2 rounded-xl text-xs">บันทึกรหัสผ่านใหม่</button>
+          <button type="button" onclick="resetPasswordDefault()" class="px-3 py-2 rounded-xl bg-white/80 border border-purple-400 text-xs font-bold">รีเซ็ตกลับค่าเริ่มต้น (ppattahhhh)</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass-card rounded-2xl p-3 text-center"><div class="text-[11px] font-bold">คิวทั้งหมด</div><div id="statCount" class="text-xl font-bold">0</div></div>
+        <div class="glass-card rounded-2xl p-3 text-center"><div class="text-[11px] font-bold">มัดจำรวม</div><div id="statDeposit" class="text-xl font-bold text-emerald-900">0฿</div></div>
+        <div class="glass-card rounded-2xl p-3 text-center"><div class="text-[11px] font-bold">คงเหลือรวม</div><div id="statRemain" class="text-xl font-bold text-pink-900">0฿</div></div>
+      </div>
+
+      <!-- Free Editor Modal/Card -->
+      <div id="editorCard" class="hidden glass-card rounded-3xl p-4 space-y-3 border-2 border-purple-600">
+        <div class="flex items-center justify-between">
+          <h3 id="editorTitle" class="font-bold text-base">เพิ่ม / แก้ไขคิว (โหมดอิสระ)</h3>
+          <button type="button" onclick="closeEditor()" class="text-xs font-bold text-rose-800">ปิด</button>
+        </div>
+        <input id="edOrigId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="text-[11px] font-bold">รหัสคิว</label><input id="edId" class="pastel-input w-full px-3 py-2 rounded-xl text-xs font-bold" /></div>
+          <div><label class="text-[11px] font-bold">ชื่อผู้จอง</label><input id="edName" class="pastel-input w-full px-3 py-2 rounded-xl text-xs font-bold" /></div>
+          <div><label class="text-[11px] font-bold">เบอร์โทร</label><input id="edPhone" class
