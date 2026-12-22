@@ -589,7 +589,7 @@
             <label class="text-xs font-bold text-purple-950 block">แนบสลิปโอนเงินเพื่อยืนยันคิว *</label>
             <label for="slipInput" class="block w-full p-4 rounded-2xl border-2 border-dashed border-purple-600 bg-purple-300/60 hover:bg-purple-300/80 text-center cursor-pointer transition">
               <i class="fa-solid fa-cloud-arrow-up text-2xl text-purple-900 mb-1"></i>
-              <div id="slipLabelText" class="text-xs font-bold text-purple-950">แตะเพื่อเลือกรูปสลิป (จำลองการตรวจสลิป)</div>
+              <div id="slipLabelText" class="text-xs font-bold text-purple-950">แตะเพื่อเลือกรูปสลิป (ตรวจสลิปอัตโนมัติ)</div>
               <input id="slipInput" type="file" accept="image/*" class="hidden" onchange="handleSlipUpload(event)" />
             </label>
             <div id="slipError" class="hidden error-msg">
@@ -612,7 +612,7 @@
               <div id="refLabelText" class="text-xs font-bold text-purple-950">แตะเพื่อเลือกรูปเรฟลายเล็บ (เลือกได้หลายรูป)</div>
               <input id="refInput" type="file" accept="image/*" multiple class="hidden" onchange="handleRefUpload(event)" />
             </label>
-            <div id="refPreviewGrid" class="hidden grid grid-cols-3 gap-2 pt-1"></div>
+            <div id="refPreviewGrid" class="hidden grid-cols-3 gap-2 pt-1"></div>
           </div>
         </div>
 
@@ -645,7 +645,7 @@
             <div class="flex justify-between pt-1"><span class="text-purple-900">วันและเวลา:</span><span id="recDateTime" class="font-bold text-pastelText text-right">-</span></div>
             <div class="flex justify-between"><span class="text-purple-900">ระยะเวลาทำรวม:</span><span id="recDuration" class="font-bold text-pastelText">-</span></div>
             <div class="flex justify-between gap-2"><span class="text-purple-900 shrink-0">รูปเรฟลายเล็บ:</span><span id="recRefStatus" class="font-bold text-purple-950 text-right">ไม่ได้แนบรูปเรฟ</span></div>
-            <div id="recRefPreviewGrid" class="hidden grid grid-cols-3 gap-2 pt-1"></div>
+            <div id="recRefPreviewGrid" class="hidden grid-cols-3 gap-2 pt-1"></div>
             <div class="pt-2 border-t border-sky-400/60 flex justify-between font-bold text-emerald-950">
               <span id="recDepositLabel">มัดจำที่จ่ายแล้ว:</span><span id="recDeposit">-</span>
             </div>
@@ -843,6 +843,8 @@
       custName: '',
       custPhone: '',
       slipFileName: '',
+      slipBase64: '',
+      usedTransRefs: [],
       refFiles: [],
       adminLoggedIn: false,
       adminFailedAttempts: 0,
@@ -878,7 +880,7 @@
       document.getElementById('toastMsg').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function renderFallbackQR(imgEl) {
@@ -1323,390 +1325,4 @@
         }
       }
 
-      if (firstErrorEl) {
-        showToast('กรุณาเลือกรายการที่จำเป็นให้ครบก่อนนะคะ');
-        scrollToElement(firstErrorEl);
-        return;
-      }
-      goToStep(2);
-    }
-
-    // ==================== STEP 2: SMART OVERLAP ENGINE ====================
-    function renderDateGrid() {
-      const grid = document.getElementById('dateGrid');
-      grid.innerHTML = datesList.map(d => {
-        const active = d.key === state.selectedDate.key;
-        return `
-          <button type="button" onclick="selectDate('${d.key}')" class="shrink-0 w-16 py-2.5 rounded-2xl border-2 text-center transition ${active ? 'bg-pink-300 border-pink-600 text-purple-950' : 'bg-sky-200/80 border-sky-400 text-purple-900'}">
-            <div class="text-[10px] font-bold">${d.shortLabel}</div>
-            <div class="font-cute text-lg font-bold leading-tight">${d.dayNum}</div>
-            <div class="text-[10px]">${d.monthLabel}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectDate(key) {
-      state.selectedDate = datesList.find(d => d.key === key) || datesList[0];
-      state.selectedStartHour = null;
-      renderDateGrid();
-      renderTimeSlots();
-    }
-
-    function getSlotAvailability(dateKey, startHour, durationMinutes) {
-      const durationHours = durationMinutes / 60;
-      const endHour = startHour + durationHours;
-      if (endHour > CLOSE_HOUR) {
-        return { available: false, reason: 'เวลาไม่พอ (เกิน 23:00)' };
-      }
-      const conflict = state.bookings.find(b =>
-        b.dateKey === dateKey && startHour < b.endHour && endHour > b.startHour
-      );
-      if (conflict) {
-        return { available: false, reason: conflict.isBlockedByAdmin ? 'แอดมินปิดคิว' : `ติดคิว (${formatHour(conflict.startHour)}-${formatHour(conflict.endHour)})` };
-      }
-      return { available: true, reason: '' };
-    }
-
-    function renderTimeSlots() {
-      const grid = document.getElementById('timeSlotGrid');
-      const durMins = computeOrderTotals().durationMinutes || 90;
-      const durHours = durMins / 60;
-
-      grid.innerHTML = ALL_START_HOURS.map(h => {
-        const status = getSlotAvailability(state.selectedDate.key, h, durMins);
-        const endH = h + durHours;
-        const selected = state.selectedStartHour === h && status.available;
-
-        if (!status.available) {
-          return `
-            <button type="button" disabled class="p-2.5 rounded-2xl border-2 border-purple-400 bg-purple-300/60 text-purple-700 text-center opacity-75 cursor-not-allowed">
-              <div class="font-cute text-sm font-bold line-through">${formatHour(h)}</div>
-              <div class="text-[10px] font-bold text-rose-900">${status.reason}</div>
-            </button>
-          `;
-        }
-
-        return `
-          <button type="button" onclick="selectTimeSlot(${h})" class="p-2.5 rounded-2xl border-2 text-center transition active:scale-95 ${selected ? 'bg-pink-300 border-pink-600 text-purple-950 shadow-sm' : 'bg-pastelMint border-emerald-500 text-emerald-950 hover:bg-emerald-200'}">
-            <div class="font-cute text-sm font-bold">${formatHour(h)} - ${formatHour(endH)}</div>
-            <div class="text-[10px] font-bold">${selected ? 'เลือกเวลานี้ ✓' : 'ว่าง (กดเลือก)'}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectTimeSlot(hour) {
-      state.selectedStartHour = hour;
-      clearFieldError('timeSlotCard', 'timeSlotError');
-      renderTimeSlots();
-    }
-
-    function proceedToPayment() {
-      const name = document.getElementById('custNameInput').value.trim();
-      const phone = document.getElementById('custPhoneInput').value.trim();
-      let firstErrorEl = null;
-
-      if (state.selectedStartHour === null) { showFieldError('timeSlotCard', 'timeSlotError'); firstErrorEl = firstErrorEl || document.getElementById('timeSlotCard'); }
-      if (!name) { showFieldError('custNameWrap', 'custNameError'); firstErrorEl = firstErrorEl || document.getElementById('custNameWrap'); }
-      if (phone.length < 9) { showFieldError('custPhoneWrap', 'custPhoneError'); firstErrorEl = firstErrorEl || document.getElementById('custPhoneWrap'); }
-
-      if (firstErrorEl) {
-        showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนนะคะ');
-        scrollToElement(firstErrorEl);
-        return;
-      }
-
-      state.custName = name;
-      state.custPhone = phone;
-      state.slipFileName = '';
-      state.refFiles = [];
-      document.getElementById('slipInput').value = '';
-      document.getElementById('slipLabelText').textContent = 'แตะเพื่อเลือกรูปสลิป (จำลองการตรวจสลิป)';
-      clearFieldError('slipUploadCard', 'slipError');
-      document.getElementById('refInput').value = '';
-      document.getElementById('refLabelText').textContent = 'แตะเพื่อเลือกรูปเรฟลายเล็บ (เลือกได้หลายรูป)';
-      document.getElementById('refPreviewGrid').innerHTML = '';
-      document.getElementById('refPreviewGrid').classList.add('hidden');
-
-      startCountdown();
-      goToStep(3);
-    }
-
-    // ==================== STEP 3 & 4 ====================
-    function startCountdown() {
-      clearInterval(state.timerInterval);
-      state.timeLeft = 300;
-      const el = document.getElementById('countdownTimer');
-      const updateText = () => {
-        const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
-        const s = String(state.timeLeft % 60).padStart(2, '0');
-        el.textContent = `${m}:${s}`;
-      };
-      updateText();
-      state.timerInterval = setInterval(() => {
-        state.timeLeft -= 1;
-        if (state.timeLeft <= 0) {
-          clearInterval(state.timerInterval);
-          showToast('หมดเวลาล็อกคิวแล้ว กรุณาเลือกเวลาใหม่ค่ะ');
-          goToStep(2);
-          return;
-        }
-        updateText();
-      }, 1000);
-    }
-
-    function handleSlipUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      state.slipFileName = file.name;
-      clearFieldError('slipUploadCard', 'slipError');
-      document.getElementById('slipLabelText').textContent = `แนบแล้ว: ${file.name} ✅`;
-      showToast('แนบรูปสลิปเรียบร้อยแล้วค่ะ');
-    }
-
-    function handleRefUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (files.length === 0) return;
-      const grid = document.getElementById('refPreviewGrid');
-      state.refFiles = [];
-      grid.innerHTML = '';
-      grid.classList.remove('hidden');
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          state.refFiles.push({ name: file.name, dataUrl: e.target.result });
-          const item = document.createElement('div');
-          item.className = 'rounded-xl overflow-hidden border-2 border-pink-500 bg-sky-200 aspect-square';
-          item.innerHTML = `<img src="${e.target.result}" alt="Ref" class="w-full h-full object-cover" />`;
-          grid.appendChild(item);
-        };
-        reader.readAsDataURL(file);
-      });
-      document.getElementById('refLabelText').textContent = `แนบรูปเรฟแล้ว ${files.length} รูป ✨`;
-      showToast(`แนบรูปเรฟ ${files.length} รูปเรียบร้อยค่ะ`);
-    }
-
-    function verifySlip() {
-      if (!state.slipFileName) {
-        showFieldError('slipUploadCard', 'slipError');
-        showToast('กรุณาแนบรูปสลิปก่อนกดยืนยันนะคะ');
-        scrollToElement(document.getElementById('slipUploadCard'));
-        return;
-      }
-      const overlay = document.getElementById('verifyingOverlay');
-      overlay.classList.remove('hidden');
-
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-        clearInterval(state.timerInterval);
-
-        const { totalDeposit, remain, durationMinutes, breakdown } = computeOrderTotals();
-        const startHour = state.selectedStartHour;
-        const endHour = startHour + durationMinutes / 60;
-        const newId = 'TF' + (101 + state.bookings.length);
-
-        const newBooking = {
-          id: newId,
-          name: state.custName,
-          phone: state.custPhone,
-          guestCount: state.guestCount,
-          depositPaid: totalDeposit,
-          service: state.guestCount >= 2 && state.partyMatch === 'different' ? `ระบุแยก ${state.guestCount} คน` : state.serviceName,
-          durationMinutes,
-          removal: state.guestCount >= 2 && state.partyMatch === 'different' ? 'ดูรายละเอียดแยกคน' : breakdown[0],
-          breakdown,
-          refCount: state.refFiles.length,
-          dateKey: state.selectedDate.key,
-          dateLabel: state.selectedDate.label,
-          startHour,
-          endHour,
-          remain,
-          isBlockedByAdmin: false
-        };
-        state.bookings.unshift(newBooking);
-
-        document.getElementById('receiptCode').textContent = `#${newId}`;
-        document.getElementById('recName').textContent = newBooking.name;
-        document.getElementById('recPhone').textContent = newBooking.phone;
-        document.getElementById('recGuests').textContent = `${newBooking.guestCount} คน`;
-        document.getElementById('recServiceList').innerHTML = breakdown.map(line => `<div>• ${line}</div>`).join('');
-        document.getElementById('recDateTime').textContent = `${newBooking.dateLabel} ${formatHour(startHour)}-${formatHour(endHour)} น.`;
-        document.getElementById('recDuration').textContent = formatDurationMinutes(durationMinutes);
-        document.getElementById('recRefStatus').textContent = newBooking.refCount > 0 ? `แนบแล้ว ${newBooking.refCount} รูป ✨` : 'ไม่ได้แนบรูปเรฟ';
-
-        const recRefGrid = document.getElementById('recRefPreviewGrid');
-        if (state.refFiles.length > 0) {
-          recRefGrid.classList.remove('hidden');
-          recRefGrid.innerHTML = state.refFiles.map(rf => `
-            <div class="rounded-xl overflow-hidden border-2 border-pink-400 bg-sky-200 aspect-square">
-              <img src="${rf.dataUrl}" alt="Ref" class="w-full h-full object-cover" />
-            </div>
-          `).join('');
-        } else {
-          recRefGrid.classList.add('hidden');
-          recRefGrid.innerHTML = '';
-        }
-
-        document.getElementById('recDepositLabel').textContent = `มัดจำที่จ่ายแล้ว (100฿ × ${newBooking.guestCount} คน):`;
-        document.getElementById('recDeposit').textContent = `${totalDeposit}฿ ✅`;
-        document.getElementById('recRemain').textContent = `${remain}฿`;
-
-        showToast('ยืนยันการจองสำเร็จ! แคปหน้าจอเก็บไว้ได้เลยค่ะ');
-        goToStep(4);
-      }, 1300);
-    }
-
-    function resetBooking() {
-      state.serviceId = null; state.serviceName = ''; state.servicePrice = 0; state.serviceMinutes = 0;
-      state.handRemovalId = null; state.handRemovalPrice = 0; state.handRemovalMinutes = 0;
-      state.footRemovalId = null; state.footRemovalPrice = 0; state.footRemovalMinutes = 0;
-      state.guestCount = 1; state.partyMatch = null; state.guestSelections = [];
-      state.selectedStartHour = null; state.slipFileName = ''; state.refFiles = [];
-      document.getElementById('custNameInput').value = '';
-      document.getElementById('custPhoneInput').value = '';
-      document.querySelectorAll('.service-btn').forEach(b => b.className = 'service-btn w-full p-3.5 rounded-2xl border-2 text-left flex items-center justify-between transition bg-sky-200/80 border-sky-400');
-      syncSharedRemovalVisibility();
-      setGuestCount(1);
-      goToStep(1);
-    }
-
-    // ==================== ADMIN ====================
-    function adminLogin() {
-      const now = Date.now();
-      const errBox = document.getElementById('adminLoginError');
-      const errText = document.getElementById('adminLoginErrorText');
-
-      if (state.adminLockedUntil > now) {
-        const secs = Math.ceil((state.adminLockedUntil - now) / 1000);
-        errText.textContent = `ล็อกชั่วคราวเนื่องจากใส่ผิดเกิน 5 ครั้ง กรุณารอ ${secs} วินาทีค่ะ`;
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const user = document.getElementById('adminUserInput').value.trim();
-      const pass = document.getElementById('adminPassInput').value;
-
-      if (user === 'admin' && pass === '1234') {
-        state.adminLoggedIn = true; state.adminFailedAttempts = 0;
-        errBox.classList.add('hidden');
-        document.getElementById('adminLoginCard').classList.add('hidden');
-        document.getElementById('adminDashboardContent').classList.remove('hidden');
-        renderAdmin();
-        showToast('เข้าสู่ระบบแอดมินสำเร็จค่ะ');
-      } else {
-        state.adminFailedAttempts += 1;
-        if (state.adminFailedAttempts >= 5) {
-          state.adminLockedUntil = Date.now() + 60000;
-          errText.textContent = 'ใส่รหัสผิดครบ 5 ครั้ง! ระบบล็อกชั่วคราว 60 วินาทีเพื่อความปลอดภัยค่ะ';
-        } else {
-          errText.textContent = `ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ผิดไปแล้ว ${state.adminFailedAttempts}/5 ครั้ง)`;
-        }
-        errBox.classList.remove('hidden');
-      }
-    }
-
-    function adminLogout() {
-      state.adminLoggedIn = false;
-      document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminDashboardContent').classList.add('hidden');
-      document.getElementById('adminLoginCard').classList.remove('hidden');
-      showToast('ออกจากระบบแอดมินแล้วค่ะ');
-    }
-
-    function populateAdminSelects() {
-      const dateSel = document.getElementById('adminBlockDate');
-      const startSel = document.getElementById('adminBlockStart');
-      if (dateSel.options.length === 0) dateSel.innerHTML = datesList.map(d => `<option value="${d.key}">${d.label}</option>`).join('');
-      if (startSel.options.length === 0) startSel.innerHTML = ALL_START_HOURS.map(h => `<option value="${h}">เริ่ม ${formatHour(h)} น.</option>`).join('');
-    }
-
-    function adminAddBlock() {
-      const dateKey = document.getElementById('adminBlockDate').value;
-      const dateObj = datesList.find(d => d.key === dateKey) || datesList[0];
-      const startHour = Number(document.getElementById('adminBlockStart').value);
-      const durationHours = Number(document.getElementById('adminBlockDuration').value);
-      const reason = document.getElementById('adminBlockReason').value.trim() || 'แอดมินปิดคิวชั่วคราว';
-
-      state.bookings.unshift({
-        id: 'BLK' + (10 + state.bookings.length),
-        name: 'ปิดคิว (แอดมิน)',
-        phone: '',
-        guestCount: 0,
-        depositPaid: 0,
-        service: reason,
-        durationMinutes: durationHours * 60,
-        removal: '',
-        breakdown: [reason],
-        refCount: 0,
-        dateKey: dateObj.key,
-        dateLabel: dateObj.label,
-        startHour,
-        endHour: Math.min(CLOSE_HOUR, startHour + durationHours),
-        remain: 0,
-        isBlockedByAdmin: true
-      });
-      document.getElementById('adminBlockReason').value = '';
-      renderAdmin();
-      showToast('บล็อกช่วงเวลาเรียบร้อยแล้วค่ะ');
-    }
-
-    function removeBooking(id) {
-      state.bookings = state.bookings.filter(b => b.id !== id);
-      renderAdmin();
-      showToast('ลบรายการและเปิดคิวว่างแล้วค่ะ');
-    }
-
-    function renderAdmin() {
-      if (!state.adminLoggedIn) {
-        document.getElementById('adminDashboardContent').classList.add('hidden');
-        document.getElementById('adminLoginCard').classList.remove('hidden');
-        return;
-      }
-      const listEl = document.getElementById('adminBookingList');
-      const totalDeposit = state.bookings.reduce((sum, b) => sum + (b.depositPaid || 0), 0);
-      const totalRemain = state.bookings.reduce((sum, b) => sum + (b.remain || 0), 0);
-
-      document.getElementById('adminTotalBookings').textContent = state.bookings.length;
-      document.getElementById('adminTotalDeposit').textContent = `${totalDeposit}฿`;
-      document.getElementById('adminTotalRemain').textContent = `${totalRemain}฿`;
-
-      if (state.bookings.length === 0) {
-        listEl.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-sm font-medium text-purple-900">ยังไม่มีรายการจองคิวค่ะ 🌸</div>`;
-        return;
-      }
-
-      listEl.innerHTML = state.bookings.map(b => `
-        <div class="glass-card rounded-3xl p-4 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 rounded-lg bg-pink-300 border border-pink-500 text-[11px] font-bold text-purple-950 shrink-0">#${b.id}</span>
-              <span class="font-bold text-sm text-pastelText truncate">${b.name} ${b.phone ? `(${b.phone})` : ''}</span>
-            </div>
-            <span class="px-2 py-0.5 rounded-full ${b.isBlockedByAdmin ? 'bg-purple-300 border-purple-500 text-purple-950' : 'bg-pastelMint border-emerald-500 text-emerald-950'} border text-[10px] font-bold shrink-0">
-              ${b.isBlockedByAdmin ? 'แอดมินบล็อก' : `มัดจำ ${b.depositPaid}฿`}
-            </span>
-          </div>
-          <div class="text-xs text-purple-900 space-y-0.5">
-            <div><i class="fa-regular fa-calendar mr-1.5 text-pink-700"></i>${b.dateLabel} เวลา <strong>${formatHour(b.startHour)} - ${formatHour(b.endHour)} น.</strong> (${formatDurationMinutes(b.durationMinutes)})</div>
-            ${!b.isBlockedByAdmin ? `
-              <div><i class="fa-solid fa-users mr-1.5 text-sky-700"></i>จำนวน <strong>${b.guestCount} คน</strong> • คงเหลือ: <strong>${b.remain}฿</strong></div>
-              <div class="bg-sky-200/80 border border-sky-400 rounded-xl px-2.5 py-1.5 mt-1 text-[11px]">
-                ${(b.breakdown && b.breakdown.length ? b.breakdown : [b.service]).map(line => `<div>• ${line}</div>`).join('')}
-              </div>
-            ` : `<div><i class="fa-solid fa-circle-info mr-1.5 text-purple-700"></i>${b.service}</div>`}
-          </div>
-          <div class="pt-1 flex justify-end">
-            <button type="button" onclick="removeBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-pink-300 border border-pink-500 text-pink-950 text-xs font-bold active:scale-95 transition">
-              <i class="fa-solid fa-trash-can mr-1"></i>ลบ / เปิดคิวนี้
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    updateSummary();
-  </script>
-</body>
-</html>
+      if (firstError
