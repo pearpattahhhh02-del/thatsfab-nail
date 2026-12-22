@@ -464,6 +464,7 @@
   </div>
 
   <script>
+    const API_BOOKINGS_URL = '/api/bookings';
     const STORAGE_BOOKINGS = 'thatsfab_bookings_v1';
     const STORAGE_REFS = 'thatsfab_used_refs_v1';
     const OPEN_HOUR = 11;
@@ -498,20 +499,64 @@
     }
     const datesList = buildDatesList();
 
-    function loadSharedBookings() {
+    function normalizeBookingRecord(row) {
+      if (!row || typeof row !== 'object') return null;
+      const startHour = Number(row.startHour ?? row.start_hour ?? 0);
+      const endHour = Number(row.endHour ?? row.end_hour ?? startHour);
+      return {
+        id: row.id ?? row.booking_code ?? '',
+        name: row.name ?? row.customer_name ?? '',
+        phone: row.phone ?? row.customer_phone ?? '',
+        guestCount: Number(row.guestCount ?? row.guest_count ?? 1),
+        depositPaid: Number(row.depositPaid ?? row.deposit_paid ?? 0),
+        transRef: row.transRef ?? row.trans_ref ?? '',
+        service: row.service ?? row.service_name ?? '',
+        durationMinutes: Number(row.durationMinutes ?? row.duration_minutes ?? 90),
+        removal: row.removal ?? '',
+        breakdown: Array.isArray(row.breakdown) ? row.breakdown : [],
+        refCount: Number(row.refCount ?? row.ref_count ?? 0),
+        dateKey: row.dateKey ?? row.date_key ?? '',
+        dateLabel: row.dateLabel ?? row.date_label ?? '',
+        startHour,
+        endHour,
+        remain: Number(row.remain ?? row.remain_amount ?? 0),
+        status: row.status ?? 'ยืนยันแล้ว',
+        adminNote: row.adminNote ?? row.admin_note ?? '',
+        isBlockedByAdmin: Boolean(row.isBlockedByAdmin ?? row.is_blocked_by_admin ?? false),
+        isMock: Boolean(row.isMock ?? false)
+      };
+    }
+
+    function loadCachedBookings() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || '[]');
-        return Array.isArray(parsed) ? parsed.filter(b => !b.isMock) : [];
+        return Array.isArray(parsed) ? parsed.map(normalizeBookingRecord).filter(b => b && !b.isMock) : [];
       } catch { return []; }
     }
-    function saveSharedBookings(list) {
-      localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(list));
+
+    function saveCachedBookings(list) {
+      try { localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(list)); } catch {}
     }
+
+    async function fetchBookingsFromApi() {
+      try {
+        const res = await fetch(API_BOOKINGS_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (Array.isArray(data?.bookings) ? data.bookings : []);
+        const normalized = rawList.map(normalizeBookingRecord).filter(b => b && !b.isMock && b.status !== 'ยกเลิก');
+        saveCachedBookings(normalized);
+        return normalized;
+      } catch {
+        return loadCachedBookings();
+      }
+    }
+
     function loadUsedRefs() {
       try { return JSON.parse(localStorage.getItem(STORAGE_REFS) || '[]'); } catch { return []; }
     }
     function saveUsedRefs(list) {
-      localStorage.setItem(STORAGE_REFS, JSON.stringify(list));
+      try { localStorage.setItem(STORAGE_REFS, JSON.stringify(list)); } catch {}
     }
 
     function formatHour(h) {
@@ -534,7 +579,7 @@
       guestCount: 1, partyMatch: null, guestSelections: [], depositPerPerson: 100,
       selectedDate: datesList[0], selectedStartHour: null, custName: '', custPhone: '',
       slipFileName: '', slipBase64: '', usedTransRefs: loadUsedRefs(), refFiles: [],
-      timerInterval: null, timeLeft: 300, bookings: loadSharedBookings()
+      timerInterval: null, timeLeft: 300, bookings: loadCachedBookings()
     };
 
     let toastTimer = null;
@@ -589,7 +634,7 @@
     }
     function scrollToElement(el) { el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 
-    function goToStep(step) {
+    async function goToStep(step) {
       [1, 2, 3, 4].forEach(n => {
         document.getElementById(`step${n}`).classList.toggle('hidden', n !== step);
         const ind = document.getElementById(`ind${n}`);
@@ -601,7 +646,12 @@
           ind.querySelector('span').className = 'w-5 h-5 rounded-full bg-sky-200 border border-sky-400 flex items-center justify-center text-[10px]';
         }
       });
-      if (step === 2) { state.bookings = loadSharedBookings(); renderDateGrid(); renderTimeSlots(); }
+      if (step === 2) {
+        renderDateGrid();
+        renderTimeSlots();
+        state.bookings = await fetchBookingsFromApi();
+        renderTimeSlots();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -788,7 +838,7 @@
     function getSlotAvailability(dateKey, startHour, durationMinutes) {
       const endHour = startHour + durationMinutes / 60;
       if (endHour > CLOSE_HOUR) return { available: false, reason: 'เวลาไม่พอ (เกิน 23:00)' };
-      const conflict = state.bookings.find(b => b.dateKey === dateKey && startHour < Number(b.endHour) && endHour > Number(b.startHour));
+      const conflict = state.bookings.find(b => b.status !== 'ยกเลิก' && b.dateKey === dateKey && startHour < Number(b.endHour) && endHour > Number(b.startHour));
       if (conflict) return { available: false, reason: conflict.isBlockedByAdmin ? 'แอดมินปิดคิว' : `ติดคิว (${formatHour(conflict.startHour)}-${formatHour(conflict.endHour)})` };
       return { available: true, reason: '' };
     }
@@ -806,7 +856,7 @@
     }
     function selectTimeSlot(hour) { state.selectedStartHour = hour; clearFieldError('timeSlotCard', 'timeSlotError'); renderTimeSlots(); }
 
-    function proceedToPayment() {
+    async function proceedToPayment() {
       const name = document.getElementById('custNameInput').value.trim();
       const phone = document.getElementById('custPhoneInput').value.trim();
       let firstErrorEl = null;
@@ -814,6 +864,17 @@
       if (!name) { showFieldError('custNameWrap', 'custNameError'); firstErrorEl = firstErrorEl || document.getElementById('custNameWrap'); }
       if (phone.length < 9) { showFieldError('custPhoneWrap', 'custPhoneError'); firstErrorEl = firstErrorEl || document.getElementById('custPhoneWrap'); }
       if (firstErrorEl) { showToast('กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนนะคะ'); scrollToElement(firstErrorEl); return; }
+
+      state.bookings = await fetchBookingsFromApi();
+      const durMins = computeOrderTotals().durationMinutes || 90;
+      const slotStatus = getSlotAvailability(state.selectedDate.key, state.selectedStartHour, durMins);
+      if (!slotStatus.available) {
+        state.selectedStartHour = null;
+        renderTimeSlots();
+        showFieldError('timeSlotCard', 'timeSlotError', 'ช่วงเวลานี้เพิ่งถูกจองหรือปิดคิวไปแล้ว กรุณาเลือกเวลาใหม่ค่ะ');
+        scrollToElement(document.getElementById('timeSlotCard'));
+        return;
+      }
 
       state.custName = name; state.custPhone = phone; state.slipFileName = ''; state.slipBase64 = ''; state.refFiles = [];
       document.getElementById('slipInput').value = '';
@@ -877,39 +938,67 @@
         const data = await res.json();
         if (!res.ok || !data?.ok) throw new Error(data?.message || 'ตรวจสลิปไม่ผ่าน กรุณาลองใหม่อีกครั้งค่ะ');
         if (data.transRef && state.usedTransRefs.includes(data.transRef)) throw new Error('สลิปนี้ถูกใช้งานไปแล้วค่ะ');
-        if (data.transRef) { state.usedTransRefs.push(data.transRef); saveUsedRefs(state.usedTransRefs); }
 
-        overlay.classList.add('hidden'); clearInterval(state.timerInterval);
         const startHour = state.selectedStartHour;
         const endHour = startHour + durationMinutes / 60;
-        const bookings = loadSharedBookings();
-        const newId = 'TF' + (101 + bookings.length);
         const verifiedDeposit = Number(data.amount) > 0 ? Number(data.amount) : totalDeposit;
 
-        const newBooking = {
-          id: newId, name: state.custName, phone: state.custPhone, guestCount: state.guestCount,
-          depositPaid: verifiedDeposit, transRef: data.transRef || '',
+        const payload = {
+          name: state.custName,
+          phone: state.custPhone,
+          guestCount: state.guestCount,
+          depositPaid: verifiedDeposit,
+          transRef: data.transRef || '',
           service: state.guestCount >= 2 && state.partyMatch === 'different' ? `ระบุแยก ${state.guestCount} คน` : state.serviceName,
-          durationMinutes, removal: state.guestCount >= 2 && state.partyMatch === 'different' ? 'ดูรายละเอียดแยกคน' : breakdown[0],
-          breakdown, refCount: state.refFiles.length, dateKey: state.selectedDate.key, dateLabel: state.selectedDate.label,
-          startHour, endHour, remain, status: 'ยืนยันแล้ว', adminNote: '', isBlockedByAdmin: false, isMock: false
+          durationMinutes,
+          removal: state.guestCount >= 2 && state.partyMatch === 'different' ? 'ดูรายละเอียดแยกคน' : breakdown[0],
+          breakdown,
+          refCount: state.refFiles.length,
+          dateKey: state.selectedDate.key,
+          dateLabel: state.selectedDate.label,
+          startHour,
+          endHour,
+          remain,
+          status: 'ยืนยันแล้ว',
+          adminNote: '',
+          isBlockedByAdmin: false
         };
-        bookings.unshift(newBooking); saveSharedBookings(bookings); state.bookings = bookings;
+
+        const saveRes = await fetch(API_BOOKINGS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const saveData = await saveRes.json().catch(() => ({}));
+        if (!saveRes.ok) {
+          throw new Error(saveData?.error || saveData?.message || 'บันทึกการจองลงระบบไม่สำเร็จ กรุณาลองใหม่ค่ะ');
+        }
+
+        if (data.transRef) {
+          state.usedTransRefs.push(data.transRef);
+          saveUsedRefs(state.usedTransRefs);
+        }
+
+        const savedRecord = normalizeBookingRecord(saveData?.booking || saveData?.data || saveData) || payload;
+        const newId = savedRecord.id || ('TF' + Date.now().toString().slice(-4));
+
+        overlay.classList.add('hidden'); clearInterval(state.timerInterval);
+        state.bookings = await fetchBookingsFromApi();
 
         document.getElementById('receiptCode').textContent = `#${newId}`;
-        document.getElementById('recName').textContent = newBooking.name;
-        document.getElementById('recPhone').textContent = newBooking.phone;
-        document.getElementById('recGuests').textContent = `${newBooking.guestCount} คน`;
+        document.getElementById('recName').textContent = payload.name;
+        document.getElementById('recPhone').textContent = payload.phone;
+        document.getElementById('recGuests').textContent = `${payload.guestCount} คน`;
         document.getElementById('recServiceList').innerHTML = breakdown.map(line => `<div>• ${line}</div>`).join('');
-        document.getElementById('recDateTime').textContent = `${newBooking.dateLabel} ${formatHour(startHour)}-${formatHour(endHour)} น.`;
+        document.getElementById('recDateTime').textContent = `${payload.dateLabel} ${formatHour(startHour)}-${formatHour(endHour)} น.`;
         document.getElementById('recDuration').textContent = formatDurationMinutes(durationMinutes);
-        document.getElementById('recRefStatus').textContent = newBooking.refCount > 0 ? `แนบแล้ว ${newBooking.refCount} รูป ✨` : 'ไม่ได้แนบรูปเรฟ';
+        document.getElementById('recRefStatus').textContent = payload.refCount > 0 ? `แนบแล้ว ${payload.refCount} รูป ✨` : 'ไม่ได้แนบรูปเรฟ';
         const recRefGrid = document.getElementById('recRefPreviewGrid');
         if (state.refFiles.length > 0) {
           recRefGrid.classList.remove('hidden');
           recRefGrid.innerHTML = state.refFiles.map(rf => `<div class="rounded-xl overflow-hidden border-2 border-pink-400 bg-sky-200 aspect-square"><img src="${rf.dataUrl}" alt="Ref" class="w-full h-full object-cover" /></div>`).join('');
         } else { recRefGrid.classList.add('hidden'); recRefGrid.innerHTML = ''; }
-        document.getElementById('recDepositLabel').textContent = `มัดจำที่จ่ายแล้ว (100฿ × ${newBooking.guestCount} คน):`;
+        document.getElementById('recDepositLabel').textContent = `มัดจำที่จ่ายแล้ว (100฿ × ${payload.guestCount} คน):`;
         document.getElementById('recDeposit').textContent = `${verifiedDeposit}฿ ✅`;
         document.getElementById('recRemain').textContent = `${remain}฿`;
         showToast('ตรวจสลิปผ่านและยืนยันการจองสำเร็จค่ะ!'); goToStep(4);
@@ -932,6 +1021,7 @@
     }
 
     updateSummary();
+    fetchBookingsFromApi().then(list => { state.bookings = list; });
   </script>
 </body>
 </html>
